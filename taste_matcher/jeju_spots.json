@@ -1,0 +1,72 @@
+[
+  {
+    "id": "walk_001",
+    "name_ko": "행원해변(코난해변)",
+    "name_en": "Haengwon Beach (Conan Beach)",
+    "category": "walk",
+    "area": "gujwa",
+    "price_level": 1,
+    "curator_rating": 4.8,
+    "mood_tags": ["quiet", "scenic"],
+    "purpose_tags": ["walking"],
+    "access_tags": ["bus_accessible"],
+    "curator_note": "Emerald crystal-clear water and a breathtaking sunset spot, easy to reach by bus.",
+    "visited_at": "2026-10"
+  },
+  {
+    "id": "walk_002",
+    "name_ko": "관음사",
+    "name_en": "Gwaneumsa Temple",
+    "category": "walk",
+    "area": "jeju-si",
+    "price_level": 1,
+    "curator_rating": 4.6,
+    "mood_tags": ["quiet", "scenic"],
+    "purpose_tags": ["walking"],
+    "access_tags": ["bus_accessible"],
+    "curator_note": "Artsy, gallery-like mountain temple offering peaceful walks and cultural experiences.",
+    "visited_at": "2026-10"
+  },
+  {
+    "id": "food_001",
+    "name_ko": "인스턴트버거",
+    "name_en": "Instant Burger",
+    "category": "restaurant",
+    "area": "jeju-si",
+    "price_level": 2,
+    "curator_rating": 4.7,
+    "mood_tags": ["cozy"],
+    "purpose_tags": ["solo_dining"],
+    "access_tags": ["english_menu"],
+    "curator_note": "Hidden local gem away from tourist traps with easy English ordering and great honbap vibes.",
+    "visited_at": "2026-10"
+  },
+  {
+    "id": "food_002",
+    "name_ko": "마시레치킨",
+    "name_en": "Masire Chicken",
+    "category": "restaurant",
+    "area": "jeju-si",
+    "price_level": 2,
+    "curator_rating": 4.6,
+    "mood_tags": ["lively"],
+    "purpose_tags": ["chatting"],
+    "access_tags": ["bus_accessible"],
+    "curator_note": "Lively local night spot great for sharing chicken with drinks; expect a short wait.",
+    "visited_at": "2026-10"
+  },
+  {
+    "id": "cafe_001",
+    "name_ko": "채색",
+    "name_en": "Chaesek",
+    "category": "cafe",
+    "area": "jeju-si",
+    "price_level": 2,
+    "curator_rating": 4.8,
+    "mood_tags": ["cozy", "lively"],
+    "purpose_tags": ["work_study", "chatting"],
+    "access_tags": ["bus_accessible"],
+    "curator_note": "Warm wooden interior with must-try signature bakery items; laptop-friendly and easy to reach by bus.",
+    "visited_at": "2026-10"
+  }
+]
