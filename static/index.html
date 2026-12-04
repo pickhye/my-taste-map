@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Taste Map — Curated Jeju Spots</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  >
+  <style>
+    :root {
+      --bg: #E6E9EF;
+      --shadow-dark: #C8CCD4;
+      --shadow-light: #FFFFFF;
+      --neu-raised: 9px 9px 18px var(--shadow-dark), -9px -9px 18px var(--shadow-light);
+      --neu-raised-sm: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+      --neu-inset: inset 9px 9px 18px var(--shadow-dark), inset -9px -9px 18px var(--shadow-light);
+      --neu-inset-sm: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+      --radius: 24px;
+      --text-title: #3F3F46;
+      --text-body: #52525B;
+      --primary: #1F7A8C;
+      --primary-hover: #186270;
+      --pin-accent: #F28C28;
+      --chip-mood: #C8E0F4;
+      --chip-purpose: #F5E0E8;
+      --chip-access: #D6DBE3;
+      --error-border: #B91C1C;
+      --error-text: #991B1B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-body);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .page-shell {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        padding: 36px 28px 56px;
+        gap: 32px;
+      }
+
+      .map-column {
+        position: sticky;
+        top: 24px;
+      }
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .map-column {
+      min-width: 0;
+    }
+
+    .neu-card {
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 24px;
+    }
+
+    /* 1. Hero */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hero-badge {
+      flex-shrink: 0;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      user-select: none;
+    }
+
+    .hero-text h1 {
+      margin: 0 0 4px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-title);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-text p {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-body);
+    }
+
+    /* 2. Example Cards */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .examples-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .example-card {
+      appearance: none;
+      border: none;
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 16px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-title);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-align: center;
+      transition: box-shadow 0.18s ease, transform 0.15s ease;
+    }
+
+    .example-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .example-card[aria-pressed="true"] {
+      box-shadow: var(--neu-inset);
+      transform: none;
+      color: var(--primary);
+    }
+
+    .example-emoji {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .example-sub {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-body);
+    }
+
+    /* 3. Search Card */
+    .search-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-title);
+    }
+
+    .char-counter {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-body);
+    }
+
+    .neu-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 16px 18px;
+      border: none;
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset);
+      color: var(--text-title);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .neu-textarea::placeholder {
+      color: var(--text-body);
+      opacity: 0.85;
+    }
+
+    .search-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-chip {
+      appearance: none;
+      border: none;
+      background-color: var(--bg);
+      border-radius: 999px;
+      box-shadow: var(--neu-raised-sm);
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-title);
+      cursor: pointer;
+      transition: box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .toggle-chip[aria-pressed="true"] {
+      box-shadow: var(--neu-inset-sm);
+      color: var(--primary);
+    }
+
+    .toggle-chip:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius);
+      background-color: var(--primary);
+      color: #FFFFFF;
+      padding: 13px 24px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 6px 6px 14px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+      transition: background-color 0.18s ease, transform 0.15s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* 4. Results Area */
+    .results-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .loading-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid var(--shadow-dark);
+      border-top-color: var(--primary);
+      animation: spin 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-text {
+      margin: 0;
+      font-weight: 600;
+      color: var(--text-title);
+      font-size: 0.98rem;
+    }
+
+    .status-banner {
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset-sm);
+      padding: 14px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-title);
+      border-left: 4px solid var(--pin-accent);
+    }
+
+    .error-card {
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised);
+      padding: 18px 20px;
+      border-left: 4px solid var(--error-border);
+      color: var(--error-text);
+      font-weight: 500;
+      font-size: 0.95rem;
+      overflow-wrap: break-word;
+    }
+
+    .empty-card {
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset-sm);
+      padding: 18px 20px;
+      color: var(--text-title);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .section-heading {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-body);
+    }
+
+    .spot-card {
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spot-card.top-match {
+      padding: 26px;
+    }
+
+    .spot-card.also-card {
+      padding: 18px 20px;
+      gap: 10px;
+    }
+
+    .also-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .also-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .spot-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spot-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background-color: var(--primary);
+    }
+
+    .spot-badge.secondary {
+      background-color: var(--bg);
+      color: var(--text-title);
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .spot-category {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-body);
+      text-transform: capitalize;
+    }
+
+    .spot-name {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-title);
+      overflow-wrap: break-word;
+    }
+
+    .spot-card.also-card .spot-name {
+      font-size: 1.08rem;
+    }
+
+    .spot-rating {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-title);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-title);
+    }
+
+    .tag-chip.mood {
+      background-color: var(--chip-mood);
+    }
+
+    .tag-chip.purpose {
+      background-color: var(--chip-purpose);
+    }
+
+    .tag-chip.access {
+      background-color: var(--chip-access);
+    }
+
+    .spot-note {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-body);
+      overflow-wrap: break-word;
+    }
+
+    .spot-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .spot-visited {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-body);
+    }
+
+    .maps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised-sm);
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: box-shadow 0.16s ease;
+    }
+
+    .maps-btn:hover {
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .why-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+
+    .why-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .why-paragraphs p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-body);
+      overflow-wrap: break-word;
+    }
+
+    /* 5. Map Card */
+    .map-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .map-eyebrow {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .map-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+
+    .map-frame {
+      border-radius: 20px;
+      padding: 6px;
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset);
+    }
+
+    #jeju-map {
+      width: 100%;
+      height: 380px;
+      border-radius: 16px;
+      z-index: 1;
+    }
+
+    @media (min-width: 900px) {
+      #jeju-map {
+        height: 440px;
+      }
+    }
+
+    .map-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding-top: 4px;
+    }
+
+    .icon-circle-btn {
+      appearance: none;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised-sm);
+      color: var(--text-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .icon-circle-btn:hover:not(:disabled) {
+      color: var(--primary);
+    }
+
+    .icon-circle-btn:active:not(:disabled) {
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .icon-circle-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .map-status {
+      margin: 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-body);
+    }
+
+    /* Custom Leaflet Pin */
+    .neu-pin-wrapper {
+      background: transparent;
+      border: none;
+    }
+
+    .neu-pin {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: 4px 4px 8px rgba(155, 162, 174, 0.85), -3px -3px 7px rgba(255, 255, 255, 0.95);
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .neu-pin.selected {
+      background-color: var(--pin-accent);
+      border-color: #FFFFFF;
+      transform: scale(1.16);
+      box-shadow: 0 6px 14px rgba(242, 140, 40, 0.45);
+    }
+
+    /* Leaflet Popup Styling */
+    .popup-content {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-body);
+      min-width: 190px;
+      max-width: 240px;
+    }
+
+    .popup-title {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+
+    .popup-category {
+      margin: 0 0 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: capitalize;
+    }
+
+    .popup-note {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--text-body);
+    }
+
+    .popup-link {
+      display: inline-block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <div class="main-column">
+      <!-- 1. Hero -->
+      <header class="neu-card hero">
+        <div class="hero-badge" aria-hidden="true">🏝️</div>
+        <div class="hero-text">
+          <h1>My Taste Map</h1>
+          <p>Your Favorite Places Abroad, Matched to Curated Jeju Gems</p>
+        </div>
+      </header>
+
+      <!-- 2. Example Cards -->
+      <section class="examples-grid" aria-label="Example prompts">
+        <button
+          type="button"
+          class="example-card"
+          data-example="A cozy cafe where I can work on my laptop"
+          aria-pressed="false"
+        >
+          <span class="example-emoji" aria-hidden="true">☕</span>
+          <span>Cafe</span>
+          <span class="example-sub">Cozy laptop spot</span>
+        </button>
+        <button
+          type="button"
+          class="example-card"
+          data-example="A lively local restaurant to chat with friends"
+          aria-pressed="false"
+        >
+          <span class="example-emoji" aria-hidden="true">🍽️</span>
+          <span>Restaurant</span>
+          <span class="example-sub">Lively local dining</span>
+        </button>
+        <button
+          type="button"
+          class="example-card"
+          data-example="A quiet scenic beach for a walk"
+          aria-pressed="false"
+        >
+          <span class="example-emoji" aria-hidden="true">🥾</span>
+          <span>Walk</span>
+          <span class="example-sub">Quiet scenic route</span>
+        </button>
+      </section>
+
+      <!-- 3. Search Card -->
+      <section class="neu-card" aria-label="Search curated Jeju spots">
+        <form id="recommend-form" class="search-form" novalidate>
+          <label class="input-label" for="query-input">
+            <span>Describe a place you love or paste a Google Maps link</span>
+            <span id="char-counter" class="char-counter">0 / 500</span>
+          </label>
+          <textarea
+            id="query-input"
+            class="neu-textarea"
+            maxlength="500"
+            placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
+          ></textarea>
+
+          <div class="search-controls">
+            <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
+              <button
+                type="button"
+                id="chip-bus"
+                class="toggle-chip"
+                aria-pressed="false"
+              >🚌 Bus Accessible</button>
+              <button
+                type="button"
+                id="chip-english"
+                class="toggle-chip"
+                aria-pressed="false"
+              >🇬🇧 English Menu</button>
+            </div>
+            <button type="submit" id="submit-btn" class="primary-btn">Find Jeju Spots</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. Results Area -->
+      <section id="results-area" class="results-area hidden" aria-live="polite">
+        <div id="loading-card" class="neu-card loading-card hidden" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="loading-text" class="loading-text">Reading your taste…</p>
+        </div>
+
+        <div id="error-card" class="error-card hidden" role="alert"></div>
+        <div id="low-match-banner" class="status-banner hidden">
+          No close match yet — here's the nearest curated spot.
+        </div>
+        <div id="empty-card" class="empty-card hidden">
+          No spot matches these filters. Try turning one off.
+        </div>
+
+        <div id="top-match-container" class="hidden"></div>
+
+        <div id="also-section" class="hidden">
+          <h2 class="section-heading">Also consider</h2>
+          <div id="also-grid" class="also-grid" style="margin-top: 12px;"></div>
+        </div>
+
+        <article id="why-card" class="neu-card why-card hidden">
+          <h2>Why it fits</h2>
+          <div id="why-paragraphs" class="why-paragraphs"></div>
+        </article>
+      </section>
+    </div>
+
+    <!-- 5. Map Card -->
+    <aside class="map-column" aria-label="Curated Jeju map">
+      <section class="neu-card map-card">
+        <div>
+          <p class="map-eyebrow">CURATED JEJU MAP</p>
+          <h2 class="map-title">Explore Local Spots</h2>
+        </div>
+
+        <div class="map-frame">
+          <div id="jeju-map" role="region" aria-label="Interactive map of curated Jeju spots"></div>
+        </div>
+
+        <div class="map-controls">
+          <button
+            type="button"
+            id="btn-prev-spot"
+            class="icon-circle-btn"
+            aria-label="Previous Spot"
+            title="Prev Spot"
+          >‹</button>
+          <button
+            type="button"
+            id="btn-reset-map"
+            class="icon-circle-btn"
+            aria-label="Reset Jeju View"
+            title="Reset Jeju View"
+          >↺</button>
+          <button
+            type="button"
+            id="btn-next-spot"
+            class="icon-circle-btn"
+            aria-label="Next Spot"
+            title="Next Spot"
+          >›</button>
+        </div>
+        <p id="map-status" class="map-status">Loading curated Jeju spots…</p>
+      </section>
+    </aside>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const MOOD_TAGS = new Set(["quiet", "cozy", "lively", "scenic"]);
+      const PURPOSE_TAGS = new Set(["work_study", "solo_dining", "walking", "chatting"]);
+      const ACCESS_TAGS = new Set(["bus_accessible", "english_menu"]);
+
+      const LOADING_STEPS = [
+        "Reading your taste…",
+        "Matching curated Jeju spots…",
+        "Building your map…"
+      ];
+      const CLIENT_TIMEOUT_MS = 45000;
+      const LOADING_STEP_MS = 5000;
+
+      // DOM elements
+      const form = document.getElementById("recommend-form");
+      const queryInput = document.getElementById("query-input");
+      const charCounter = document.getElementById("char-counter");
+      const submitBtn = document.getElementById("submit-btn");
+      const chipBus = document.getElementById("chip-bus");
+      const chipEnglish = document.getElementById("chip-english");
+      const exampleCards = Array.from(document.querySelectorAll(".example-card"));
+
+      const resultsArea = document.getElementById("results-area");
+      const loadingCard = document.getElementById("loading-card");
+      const loadingText = document.getElementById("loading-text");
+      const errorCard = document.getElementById("error-card");
+      const lowMatchBanner = document.getElementById("low-match-banner");
+      const emptyCard = document.getElementById("empty-card");
+      const topMatchContainer = document.getElementById("top-match-container");
+      const alsoSection = document.getElementById("also-section");
+      const alsoGrid = document.getElementById("also-grid");
+      const whyCard = document.getElementById("why-card");
+      const whyParagraphs = document.getElementById("why-paragraphs");
+
+      const btnPrevSpot = document.getElementById("btn-prev-spot");
+      const btnResetMap = document.getElementById("btn-reset-map");
+      const btnNextSpot = document.getElementById("btn-next-spot");
+      const mapStatus = document.getElementById("map-status");
+
+      // State
+      let loadingTimerId = null;
+      let isSubmitting = false;
+
+      // Map state
+      let map = null;
+      let mappableSpots = [];
+      let markersById = new Map();
+      let selectedSpotId = null;
+      let currentSpotIndex = -1;
+
+      function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function getCategoryEmoji(category) {
+        const key = String(category || "").toLowerCase();
+        if (key === "cafe") return "☕";
+        if (key === "restaurant") return "🍽️";
+        if (key === "walk") return "🥾";
+        return "📍";
+      }
+
+      function getSafeHttpUrl(url) {
+        if (typeof url !== "string") return "";
+        const trimmed = url.trim();
+        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+          return trimmed;
+        }
+        return "";
+      }
+
+      function getTagType(tag) {
+        const normalized = String(tag || "").trim().toLowerCase();
+        if (MOOD_TAGS.has(normalized)) return "mood";
+        if (PURPOSE_TAGS.has(normalized)) return "purpose";
+        if (ACCESS_TAGS.has(normalized)) return "access";
+        return "access";
+      }
+
+      function formatTagLabel(tag) {
+        return String(tag || "").replace(/_/g, " ");
+      }
+
+      function updateCharCounter() {
+        charCounter.textContent = `${queryInput.value.length} / 500`;
+      }
+
+      // Example card interactions
+      exampleCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const text = card.getAttribute("data-example") || "";
+          exampleCards.forEach((other) => other.setAttribute("aria-pressed", "false"));
+          card.setAttribute("aria-pressed", "true");
+          queryInput.value = text;
+          updateCharCounter();
+          queryInput.focus();
+        });
+      });
+
+      queryInput.addEventListener("input", () => {
+        updateCharCounter();
+        const current = queryInput.value;
+        exampleCards.forEach((card) => {
+          const matches = (card.getAttribute("data-example") || "") === current;
+          card.setAttribute("aria-pressed", matches ? "true" : "false");
+        });
+      });
+
+      // Toggle chips
+      function bindToggleChip(chip) {
+        chip.addEventListener("click", () => {
+          const isPressed = chip.getAttribute("aria-pressed") === "true";
+          chip.setAttribute("aria-pressed", isPressed ? "false" : "true");
+        });
+      }
+      bindToggleChip(chipBus);
+      bindToggleChip(chipEnglish);
+
+      // Markdown stripping for "Why it fits"
+      function stripMarkdownToParagraphs(rawText) {
+        if (typeof rawText !== "string") return [];
+        const cleaned = rawText
+          .replace(/\r\n/g, "\n")
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1")
+          .replace(/```[\s\S]*?```/g, (block) => block.replace(/```/g, ""))
+          .replace(/`([^`]*)`/g, "$1")
+          .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+          .replace(/\*\*([^*]+)\*\*/g, "$1")
+          .replace(/__([^_]+)__/g, "$1")
+          .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, "$1$2")
+          .replace(/^\s*[-*+]\s+/gm, "")
+          .replace(/[\[\]#*]/g, "");
+
+        return cleaned
+          .split(/\n{2,}/)
+          .map((block) => block.replace(/\n+/g, " ").replace(/\s{2,}/g, " ").trim())
+          .filter(Boolean);
+      }
+
+      // Determine Top Match: earliest mention in reply_text by name_en or name_ko, else spots[0]
+      function pickTopMatchIndex(spots, replyText) {
+        if (!Array.isArray(spots) || spots.length === 0) return -1;
+        if (typeof replyText !== "string" || !replyText.trim()) return 0;
+
+        const lowerReply = replyText.toLowerCase();
+        let bestIndex = 0;
+        let earliestPos = Infinity;
+
+        spots.forEach((spot, idx) => {
+          const candidates = [spot.name_en, spot.name_ko]
+            .filter((name) => typeof name === "string" && name.trim().length > 0);
+
+          candidates.forEach((name) => {
+            const pos = lowerReply.indexOf(name.trim().toLowerCase());
+            if (pos !== -1 && pos < earliestPos) {
+              earliestPos = pos;
+              bestIndex = idx;
+            }
+          });
+        });
+
+        return bestIndex;
+      }
+
+      function createSpotCardElement(spot, isTopMatch) {
+        const card = document.createElement("article");
+        card.className = isTopMatch ? "spot-card top-match" : "spot-card also-card";
+
+        const header = document.createElement("div");
+        header.className = "spot-header";
+
+        const badge = document.createElement("span");
+        badge.className = isTopMatch ? "spot-badge" : "spot-badge secondary";
+        badge.textContent = isTopMatch ? "Top match" : "Also consider";
+        header.appendChild(badge);
+
+        const categoryEl = document.createElement("span");
+        categoryEl.className = "spot-category";
+        const catText = spot.category ? String(spot.category) : "spot";
+        categoryEl.textContent = `${getCategoryEmoji(catText)} ${catText}`;
+        header.appendChild(categoryEl);
+        card.appendChild(header);
+
+        const nameEl = document.createElement("h3");
+        nameEl.className = "spot-name";
+        const nameEn = spot.name_en ? String(spot.name_en) : "Curated Spot";
+        const nameKo = spot.name_ko ? ` (${String(spot.name_ko)})` : "";
+        nameEl.textContent = `${nameEn}${nameKo}`;
+        card.appendChild(nameEl);
+
+        if (spot.curator_rating !== undefined && spot.curator_rating !== null && spot.curator_rating !== "") {
+          const ratingEl = document.createElement("div");
+          ratingEl.className = "spot-rating";
+          ratingEl.textContent = `Curator rating: ${spot.curator_rating}`;
+          card.appendChild(ratingEl);
+        }
+
+        const matchedTags = Array.isArray(spot.matched_tags) ? spot.matched_tags : [];
+        if (matchedTags.length > 0) {
+          const tagRow = document.createElement("div");
+          tagRow.className = "tag-row";
+          matchedTags.forEach((tag) => {
+            const chip = document.createElement("span");
+            chip.className = `tag-chip ${getTagType(tag)}`;
+            chip.textContent = formatTagLabel(tag);
+            tagRow.appendChild(chip);
+          });
+          card.appendChild(tagRow);
+        }
+
+        if (spot.curator_note) {
+          const noteEl = document.createElement("p");
+          noteEl.className = "spot-note";
+          noteEl.textContent = String(spot.curator_note);
+          card.appendChild(noteEl);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "spot-footer";
+
+        const visitedEl = document.createElement("span");
+        visitedEl.className = "spot-visited";
+        visitedEl.textContent = spot.visited_at ? `Visited ${spot.visited_at}` : "";
+        footer.appendChild(visitedEl);
+
+        const safeUrl = getSafeHttpUrl(spot.maps_url);
+        if (safeUrl) {
+          const link = document.createElement("a");
+          link.className = "maps-btn";
+          link.href = safeUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open in Google Maps ↗";
+          footer.appendChild(link);
+        }
+
+        card.appendChild(footer);
+        return card;
+      }
+
+      function resetResultViews() {
+        errorCard.classList.add("hidden");
+        errorCard.textContent = "";
+        lowMatchBanner.classList.add("hidden");
+        emptyCard.classList.add("hidden");
+        topMatchContainer.classList.add("hidden");
+        topMatchContainer.replaceChildren();
+        alsoSection.classList.add("hidden");
+        alsoGrid.replaceChildren();
+        whyCard.classList.add("hidden");
+        whyParagraphs.replaceChildren();
+      }
+
+      function startLoadingUI() {
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        chipBus.disabled = true;
+        chipEnglish.disabled = true;
+
+        resultsArea.classList.remove("hidden");
+        resetResultViews();
+
+        let stepIdx = 0;
+        loadingText.textContent = LOADING_STEPS[0];
+        loadingCard.classList.remove("hidden");
+
+        clearInterval(loadingTimerId);
+        loadingTimerId = setInterval(() => {
+          stepIdx = (stepIdx + 1) % LOADING_STEPS.length;
+          loadingText.textContent = LOADING_STEPS[stepIdx];
+        }, LOADING_STEP_MS);
+      }
+
+      function stopLoadingUI() {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        chipBus.disabled = false;
+        chipEnglish.disabled = false;
+        clearInterval(loadingTimerId);
+        loadingTimerId = null;
+        loadingCard.classList.add("hidden");
+      }
+
+      function renderError(message) {
+        resultsArea.classList.remove("hidden");
+        resetResultViews();
+        errorCard.textContent = message;
+        errorCard.classList.remove("hidden");
+      }
+
+      function renderWhyParagraphs(replyText) {
+        const paragraphs = stripMarkdownToParagraphs(replyText);
+        if (paragraphs.length === 0) return;
+
+        whyParagraphs.replaceChildren();
+        paragraphs.forEach((text) => {
+          const p = document.createElement("p");
+          p.textContent = text;
+          whyParagraphs.appendChild(p);
+        });
+        whyCard.classList.remove("hidden");
+      }
+
+      function renderSuccess(data) {
+        resultsArea.classList.remove("hidden");
+        resetResultViews();
+
+        const replyText = typeof data.reply_text === "string" ? data.reply_text : "";
+        const spots = Array.isArray(data.spots) ? data.spots : [];
+
+        if (data.low_match === true) {
+          lowMatchBanner.classList.remove("hidden");
+        }
+
+        if (spots.length === 0) {
+          emptyCard.classList.remove("hidden");
+          renderWhyParagraphs(replyText);
+          return;
+        }
+
+        const topIdx = pickTopMatchIndex(spots, replyText);
+        const topSpot = spots[topIdx];
+        const otherSpots = spots.filter((_, idx) => idx !== topIdx);
+
+        topMatchContainer.appendChild(createSpotCardElement(topSpot, true));
+        topMatchContainer.classList.remove("hidden");
+
+        if (otherSpots.length > 0) {
+          otherSpots.forEach((spot) => {
+            alsoGrid.appendChild(createSpotCardElement(spot, false));
+          });
+          alsoSection.classList.remove("hidden");
+        }
+
+        renderWhyParagraphs(replyText);
+
+        if (topSpot && topSpot.id) {
+          focusSpotOnMapById(String(topSpot.id));
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        const baseQuery = queryInput.value.trim();
+        if (!baseQuery) {
+          renderError("Please enter a place name, Google Maps link, or a short description.");
+          return;
+        }
+
+        let finalQuery = baseQuery;
+        if (chipBus.getAttribute("aria-pressed") === "true") {
+          finalQuery += " I need to get there by bus.";
+        }
+        if (chipEnglish.getAttribute("aria-pressed") === "true") {
+          finalQuery += " It should have an English menu.";
+        }
+
+        if (finalQuery.length > 500) {
+          renderError("Your input with active filters exceeds 500 characters. Please shorten your description slightly.");
+          return;
+        }
+
+        startLoadingUI();
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
+
+        try {
+          const response = await fetch("/api/recommend", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: finalQuery }),
+            signal: controller.signal
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch (_parseErr) {
+            renderError(`Unable to read server response (HTTP ${response.status}). Please try again.`);
+            return;
+          }
+
+          if (data && data.status === "ok" && response.ok) {
+            renderSuccess(data);
+          } else {
+            const errMsg = (data && typeof data.reply_text === "string" && data.reply_text.trim())
+              ? data.reply_text
+              : `Something went wrong (HTTP ${response.status}). Please try again.`;
+            renderError(errMsg);
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            renderError("The request timed out after 45 seconds. Please try again.");
+          } else {
+            renderError("Network error. Please check your connection and try again.");
+          }
+        } finally {
+          clearTimeout(timeoutId);
+          stopLoadingUI();
+        }
+      });
+
+      // --- Leaflet Map ---
+      function createPinIcon(category, isSelected) {
+        const wrapper = document.createElement("div");
+        wrapper.className = isSelected ? "neu-pin selected" : "neu-pin";
+        wrapper.textContent = getCategoryEmoji(category);
+
+        return L.divIcon({
+          className: "neu-pin-wrapper",
+          html: wrapper.outerHTML,
+          iconSize: [40, 40],
+          iconAnchor: [20, 20],
+          popupAnchor: [0, -22]
+        });
+      }
+
+      function createPopupElement(spot) {
+        const container = document.createElement("div");
+        container.className = "popup-content";
+
+        const title = document.createElement("h3");
+        title.className = "popup-title";
+        const nameEn = spot.name_en ? String(spot.name_en) : "Curated Spot";
+        const nameKo = spot.name_ko ? ` (${String(spot.name_ko)})` : "";
+        title.textContent = `${nameEn}${nameKo}`;
+        container.appendChild(title);
+
+        if (spot.category) {
+          const cat = document.createElement("p");
+          cat.className = "popup-category";
+          cat.textContent = `${getCategoryEmoji(spot.category)} ${spot.category}`;
+          container.appendChild(cat);
+        }
+
+        if (spot.curator_note) {
+          const note = document.createElement("p");
+          note.className = "popup-note";
+          note.textContent = String(spot.curator_note);
+          container.appendChild(note);
+        }
+
+        const safeUrl = getSafeHttpUrl(spot.maps_url);
+        if (safeUrl) {
+          const link = document.createElement("a");
+          link.className = "popup-link";
+          link.href = safeUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open in Google Maps ↗";
+          container.appendChild(link);
+        }
+
+        return container;
+      }
+
+      function setSelectedMarker(spotId) {
+        if (selectedSpotId && markersById.has(selectedSpotId)) {
+          const prevEntry = markersById.get(selectedSpotId);
+          prevEntry.marker.setIcon(createPinIcon(prevEntry.spot.category, false));
+          prevEntry.marker.setZIndexOffset(0);
+        }
+
+        selectedSpotId = spotId;
+
+        if (spotId && markersById.has(spotId)) {
+          const nextEntry = markersById.get(spotId);
+          nextEntry.marker.setIcon(createPinIcon(nextEntry.spot.category, true));
+          nextEntry.marker.setZIndexOffset(1000);
+          currentSpotIndex = nextEntry.index;
+          mapStatus.textContent = `${nextEntry.index + 1} / ${mappableSpots.length} · ${nextEntry.spot.name_en || nextEntry.spot.id}`;
+        } else {
+          currentSpotIndex = -1;
+          mapStatus.textContent = `${mappableSpots.length} curated Jeju spots on map`;
+        }
+      }
+
+      function focusSpotOnMapById(spotId) {
+        if (!map || !markersById.has(spotId)) return;
+        const entry = markersById.get(spotId);
+        setSelectedMarker(spotId);
+
+        const latLng = [entry.spot.lat, entry.spot.lng];
+        if (prefersReducedMotion()) {
+          map.setView(latLng, 13, { animate: false });
+        } else {
+          map.flyTo(latLng, 13, { duration: 0.85 });
+        }
+        entry.marker.openPopup();
+      }
+
+      function resetJejuView() {
+        if (!map || mappableSpots.length === 0) return;
+        map.closePopup();
+        setSelectedMarker(null);
+        const bounds = L.latLngBounds(mappableSpots.map((s) => [s.lat, s.lng]));
+        map.fitBounds(bounds, {
+          padding: [36, 36],
+          maxZoom: 12,
+          animate: !prefersReducedMotion()
+        });
+      }
+
+      function updateMapButtonsState() {
+        const disabled = mappableSpots.length === 0;
+        btnPrevSpot.disabled = disabled;
+        btnResetMap.disabled = disabled;
+        btnNextSpot.disabled = disabled;
+      }
+
+      async function initMap() {
+        if (typeof L === "undefined") {
+          mapStatus.textContent = "Map library could not be loaded.";
+          updateMapButtonsState();
+          return;
+        }
+
+        map = L.map("jeju-map", {
+          center: [33.38, 126.55],
+          zoom: 10,
+          scrollWheelZoom: false
+        });
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors"
+        }).addTo(map);
+
+        try {
+          const response = await fetch("/api/spots");
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const payload = await response.json();
+          const spots = Array.isArray(payload) ? payload : (Array.isArray(payload.spots) ? payload.spots : []);
+
+          mappableSpots = spots.filter(
+            (s) => s && typeof s.lat === "number" && typeof s.lng === "number" && Number.isFinite(s.lat) && Number.isFinite(s.lng)
+          );
+
+          mappableSpots.forEach((spot, index) => {
+            const spotId = String(spot.id || index);
+            const marker = L.marker([spot.lat, spot.lng], {
+              icon: createPinIcon(spot.category, false)
+            }).addTo(map);
+
+            marker.bindPopup(createPopupElement(spot), { maxWidth: 260 });
+            marker.on("click", () => {
+              setSelectedMarker(spotId);
+            });
+
+            markersById.set(spotId, { marker, spot, index });
+          });
+
+          updateMapButtonsState();
+
+          if (mappableSpots.length > 0) {
+            resetJejuView();
+          } else {
+            mapStatus.textContent = "No spots with map coordinates available.";
+          }
+        } catch (_err) {
+          mapStatus.textContent = "Unable to load curated spots for the map.";
+          updateMapButtonsState();
+        }
+      }
+
+      btnPrevSpot.addEventListener("click", () => {
+        if (mappableSpots.length === 0) return;
+        const nextIndex = currentSpotIndex <= 0 ? mappableSpots.length - 1 : currentSpotIndex - 1;
+        focusSpotOnMapById(String(mappableSpots[nextIndex].id));
+      });
+
+      btnNextSpot.addEventListener("click", () => {
+        if (mappableSpots.length === 0) return;
+        const nextIndex = (currentSpotIndex + 1) % mappableSpots.length;
+        focusSpotOnMapById(String(mappableSpots[nextIndex].id));
+      });
+
+      btnResetMap.addEventListener("click", () => {
+        resetJejuView();
+      });
+
+      updateCharCounter();
+      initMap();
+    })();
+  </script>
+</body>
+</html>
