@@ -9,11 +9,18 @@
     "lng": 126.8147,
     "price_level": 1,
     "curator_rating": 4.8,
-    "mood_tags": ["quiet", "scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Emerald crystal-clear water and a breathtaking sunset spot, easy to reach by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-08"
   },
   {
     "id": "walk_002",
@@ -25,11 +32,18 @@
     "lng": 126.5594,
     "price_level": 1,
     "curator_rating": 4.6,
-    "mood_tags": ["quiet", "scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Artsy, gallery-like mountain temple offering peaceful walks and cultural experiences.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-05"
   },
   {
     "id": "walk_003",
@@ -41,11 +55,18 @@
     "lng": 126.5329,
     "price_level": 1,
     "curator_rating": 4.5,
-    "mood_tags": ["quiet", "scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Free admission park with peaceful forest trails and greenery, great for slow solo wandering and easy to reach by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-04"
   },
   {
     "id": "walk_004",
@@ -57,11 +78,18 @@
     "lng": 126.5449,
     "price_level": 1,
     "curator_rating": 4.6,
-    "mood_tags": ["quiet", "scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Free admission hilltop park with peaceful greenery and walking trails, ideal for slow solo wandering via public transit.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-05"
   },
   {
     "id": "walk_005",
@@ -73,11 +101,17 @@
     "lng": 126.3104,
     "price_level": 1,
     "curator_rating": 4.9,
-    "mood_tags": ["scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Iconic coastal trail with emerald crystal-clear water and breathtaking sunset views, easy to reach by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-09"
   },
   {
     "id": "walk_006",
@@ -89,11 +123,18 @@
     "lng": 126.6698,
     "price_level": 1,
     "curator_rating": 4.9,
-    "mood_tags": ["scenic", "lively"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic",
+      "lively"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Instagrammable emerald beach with crystal-clear water and stunning sunsets, conveniently accessible by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-08"
   },
   {
     "id": "walk_007",
@@ -105,11 +146,17 @@
     "lng": 126.7718,
     "price_level": 1,
     "curator_rating": 4.7,
-    "mood_tags": ["scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Dramatic volcanic lava tube offering a unique geological and cultural hands-on experience.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-09"
   },
   {
     "id": "walk_008",
@@ -121,11 +168,18 @@
     "lng": 126.4896,
     "price_level": 1,
     "curator_rating": 4.7,
-    "mood_tags": ["quiet", "scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Artsy, gallery-like cultural landmark surrounded by water reflections and serene architecture.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-08"
   },
   {
     "id": "walk_009",
@@ -137,11 +191,18 @@
     "lng": 126.5266,
     "price_level": 1,
     "curator_rating": 4.5,
-    "mood_tags": ["scenic", "lively"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic",
+      "lively"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Open oceanfront promenade with free admission, great for slow solo wandering along the sea by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-08"
   },
   {
     "id": "walk_010",
@@ -153,11 +214,17 @@
     "lng": 126.5487,
     "price_level": 1,
     "curator_rating": 4.7,
-    "mood_tags": ["quiet"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Artsy, gallery-like museum offering a fun cultural and hands-on dive into Jeju history.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-07"
   },
   {
     "id": "walk_011",
@@ -169,11 +236,17 @@
     "lng": 126.1997,
     "price_level": 1,
     "curator_rating": 4.8,
-    "mood_tags": ["scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Instagrammable emerald cove with crystal-clear water and breathtaking sunset views, reachable by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-07"
   },
   {
     "id": "walk_012",
@@ -185,11 +258,17 @@
     "lng": 126.2353,
     "price_level": 1,
     "curator_rating": 4.9,
-    "mood_tags": ["scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Iconic emerald beach with crystal-clear water and unforgettable sunsets overlooking Biyangdo Island.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-08"
   },
   {
     "id": "walk_013",
@@ -201,11 +280,18 @@
     "lng": 126.4686,
     "price_level": 1,
     "curator_rating": 4.7,
-    "mood_tags": ["scenic", "quiet"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic",
+      "quiet"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Moderate coastal hike with free admission and panoramic views over emerald waters.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-09"
   },
   {
     "id": "walk_014",
@@ -217,11 +303,15 @@
     "lng": 126.3057,
     "price_level": 1,
     "curator_rating": 4.8,
-    "mood_tags": ["scenic"],
-    "purpose_tags": ["walking"],
+    "mood_tags": [
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
     "access_tags": [],
     "curator_note": "Iconic volcanic crater hike offering rewarding panoramic views and breathtaking sunset photo spots.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-11"
   },
   {
     "id": "walk_015",
@@ -233,11 +323,18 @@
     "lng": 126.6839,
     "price_level": 1,
     "curator_rating": 4.9,
-    "mood_tags": ["quiet", "scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Serene, meditative forest trail surrounded by lush greenery and volcanic geology, great for slow solo wandering.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-05"
   },
   {
     "id": "walk_016",
@@ -249,11 +346,17 @@
     "lng": 126.5292,
     "price_level": 1,
     "curator_rating": 5.0,
-    "mood_tags": ["scenic"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Dramatic volcanic mountain hike with awe-inspiring crater scenery; advance trail reservation required.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-02"
   },
   {
     "id": "walk_017",
@@ -265,11 +368,18 @@
     "lng": 126.5527,
     "price_level": 1,
     "curator_rating": 4.8,
-    "mood_tags": ["scenic", "quiet"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic",
+      "quiet"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Dramatic seasonal flower tunnel best visited in the early morning for slow solo wandering; easy to reach by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-03"
   },
   {
     "id": "walk_018",
@@ -281,9 +391,16 @@
     "lng": 126.5572,
     "price_level": 1,
     "curator_rating": 4.7,
-    "mood_tags": ["scenic", "quiet"],
-    "purpose_tags": ["walking"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "scenic",
+      "quiet"
+    ],
+    "purpose_tags": [
+      "walking"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Easy, flat walking path lined with seasonal golden foliage, best visited in the early morning via bus.",
     "visited_at": "2026-10"
   },
@@ -297,11 +414,18 @@
     "lng": 126.3663,
     "price_level": 3,
     "curator_rating": 4.8,
-    "mood_tags": ["lively", "scenic"],
-    "purpose_tags": ["chatting"],
-    "access_tags": ["english_menu"],
+    "mood_tags": [
+      "lively",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
+    "access_tags": [
+      "english_menu"
+    ],
     "curator_note": "Instagrammable gravity-racing theme park with iconic photo spots and breathtaking sunset ocean views.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-11"
   },
   {
     "id": "food_001",
@@ -313,11 +437,17 @@
     "lng": 126.5293,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu"
+    ],
     "curator_note": "Hidden local gem away from tourist traps with easy English ordering and great honbap vibes.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-08"
   },
   {
     "id": "food_002",
@@ -329,11 +459,17 @@
     "lng": 126.4815,
     "price_level": 2,
     "curator_rating": 4.6,
-    "mood_tags": ["lively"],
-    "purpose_tags": ["chatting"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "lively"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Lively local night spot great for sharing chicken with drinks; expect a short wait.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-09"
   },
   {
     "id": "food_003",
@@ -345,9 +481,16 @@
     "lng": 126.5441,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local poke and salad gem away from tourist traps with English menu, honbap-friendly seating, and easy bus access.",
     "visited_at": "2026-10"
   },
@@ -361,11 +504,18 @@
     "lng": 126.5502,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local pasta gem away from tourist traps, featuring English ordering, solo-dining comfort, and public transit access.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-09"
   },
   {
     "id": "food_005",
@@ -377,11 +527,18 @@
     "lng": 126.5436,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local spot away from tourist crowds with an English menu, solo-friendly atmosphere, and easy public transit.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-05"
   },
   {
     "id": "food_006",
@@ -393,11 +550,18 @@
     "lng": 126.5476,
     "price_level": 2,
     "curator_rating": 4.6,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["chatting"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local favorite away from tourist traps offering easy English ordering and convenient public transit access.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-06"
   },
   {
     "id": "food_007",
@@ -409,11 +573,18 @@
     "lng": 126.5318,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local pizza gem with English menu options, solo-dining comfort, and easy access by public transit.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-03"
   },
   {
     "id": "food_008",
@@ -425,9 +596,16 @@
     "lng": 126.5488,
     "price_level": 2,
     "curator_rating": 4.6,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local eatery away from tourist traps with easy English ordering, honbap-friendly vibes, and bus access.",
     "visited_at": "2026-10"
   },
@@ -441,9 +619,16 @@
     "lng": 126.4272,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local burger spot away from tourist traps featuring English menu support, solo dining, and public transit access.",
     "visited_at": "2026-10"
   },
@@ -457,9 +642,16 @@
     "lng": 126.4308,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local pizzeria away from tourist traps with easy English ordering, solo-friendly seating, and bus access.",
     "visited_at": "2026-10"
   },
@@ -473,11 +665,17 @@
     "lng": 126.4104,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["chatting"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Authentic local Jeju cuisine tucked away from tourist traps, easily reachable by public transit.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-04"
   },
   {
     "id": "food_012",
@@ -489,11 +687,17 @@
     "lng": 126.4054,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Authentic local Jeju barley dishes in a hidden gem setting that welcomes solo diners and bus travelers.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-04"
   },
   {
     "id": "food_013",
@@ -505,11 +709,18 @@
     "lng": 126.4736,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["solo_dining"],
-    "access_tags": ["english_menu", "bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "solo_dining"
+    ],
+    "access_tags": [
+      "english_menu",
+      "bus_accessible"
+    ],
     "curator_note": "Hidden local taco gem away from tourist crowds with English ordering, honbap comfort, and public transit access.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-06"
   },
   {
     "id": "food_014",
@@ -521,11 +732,17 @@
     "lng": 126.5263,
     "price_level": 1,
     "curator_rating": 4.8,
-    "mood_tags": ["lively"],
-    "purpose_tags": ["chatting"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "lively"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Vibrant and energetic night market packed with Jeju street food, easily accessible by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-05"
   },
   {
     "id": "food_015",
@@ -537,11 +754,16 @@
     "lng": 126.4673,
     "price_level": 3,
     "curator_rating": 4.8,
-    "mood_tags": ["lively", "scenic"],
-    "purpose_tags": ["chatting"],
+    "mood_tags": [
+      "lively",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
     "access_tags": [],
     "curator_note": "Hidden local charcoal-grilled Korean BBQ with ocean views and a lively night vibe, great for group dinners with drinks.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-02"
   },
   {
     "id": "food_016",
@@ -553,11 +775,15 @@
     "lng": 126.5051,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["lively"],
-    "purpose_tags": ["chatting"],
+    "mood_tags": [
+      "lively"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
     "access_tags": [],
     "curator_note": "Charcoal-grilled Korean BBQ spot ideal for group dinners, sharing plates, and evening drinks.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-09"
   },
   {
     "id": "food_017",
@@ -569,11 +795,16 @@
     "lng": 126.6071,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["scenic", "cozy"],
-    "purpose_tags": ["chatting"],
+    "mood_tags": [
+      "scenic",
+      "cozy"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
     "access_tags": [],
     "curator_note": "Authentic local Jeju haenyeo seafood dining right by the ocean, tucked away from tourist traps.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-02"
   },
   {
     "id": "cafe_001",
@@ -585,11 +816,19 @@
     "lng": 126.5356,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["cozy", "lively"],
-    "purpose_tags": ["work_study", "chatting"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy",
+      "lively"
+    ],
+    "purpose_tags": [
+      "work_study",
+      "chatting"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Warm wooden interior with must-try signature bakery items; laptop-friendly and easy to reach by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-11"
   },
   {
     "id": "cafe_002",
@@ -601,11 +840,18 @@
     "lng": 126.5481,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["quiet", "cozy"],
-    "purpose_tags": ["work_study"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "cozy"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Small, intimate hip local cafe with must-try desserts; quiet enough to focus, read a book, or work on a laptop.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-11"
   },
   {
     "id": "cafe_003",
@@ -617,9 +863,16 @@
     "lng": 126.5473,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["quiet", "cozy"],
-    "purpose_tags": ["work_study"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "cozy"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Intimate local favorite with signature desserts, quiet focus-friendly ambiance for reading or remote work, and bus access.",
     "visited_at": "2026-10"
   },
@@ -633,11 +886,18 @@
     "lng": 126.5623,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["quiet", "cozy"],
-    "purpose_tags": ["work_study"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "cozy"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Small, intimate hip local cafe that is quiet enough for reading or laptop work and easy to reach by public transit.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-03"
   },
   {
     "id": "cafe_005",
@@ -649,11 +909,17 @@
     "lng": 126.2774,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["chatting"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Intimate local cafe with warm wooden interior and signature bakery items, great for catching up with friends.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-08"
   },
   {
     "id": "cafe_006",
@@ -665,11 +931,18 @@
     "lng": 126.4733,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["quiet", "cozy"],
-    "purpose_tags": ["work_study"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "quiet",
+      "cozy"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Hip, intimate local spot with must-try desserts, quiet enough to read or work on a laptop, and reachable by bus.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-09"
   },
   {
     "id": "cafe_007",
@@ -681,11 +954,18 @@
     "lng": 126.5377,
     "price_level": 2,
     "curator_rating": 4.7,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["chatting", "work_study"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "chatting",
+      "work_study"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Small, hip local dessert cafe great for catching up with friends or getting laptop work done via public transit.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-05"
   },
   {
     "id": "cafe_008",
@@ -697,11 +977,17 @@
     "lng": 126.5587,
     "price_level": 1,
     "curator_rating": 4.6,
-    "mood_tags": ["cozy"],
-    "purpose_tags": ["work_study"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Spacious, sunlit study cafe with plenty of power outlets, large work tables, and free parking.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-11"
   },
   {
     "id": "cafe_009",
@@ -713,11 +999,16 @@
     "lng": 126.4344,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["lively", "scenic"],
-    "purpose_tags": ["chatting"],
+    "mood_tags": [
+      "lively",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
     "access_tags": [],
     "curator_note": "Trendy, artsy cafe surrounded by tangerine orchards with breezy outdoor seating and signature desserts, great for friends.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-08"
   },
   {
     "id": "cafe_010",
@@ -729,11 +1020,20 @@
     "lng": 126.2663,
     "price_level": 1,
     "curator_rating": 4.8,
-    "mood_tags": ["cozy", "quiet", "scenic"],
-    "purpose_tags": ["work_study", "chatting"],
-    "access_tags": ["bus_accessible"],
+    "mood_tags": [
+      "cozy",
+      "quiet",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "work_study",
+      "chatting"
+    ],
+    "access_tags": [
+      "bus_accessible"
+    ],
     "curator_note": "Student-friendly hidden gem with traditional stone wall and garden views, bright sunlight, and cozy reading corners.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-06"
   },
   {
     "id": "cafe_011",
@@ -745,11 +1045,17 @@
     "lng": 126.3241,
     "price_level": 2,
     "curator_rating": 4.9,
-    "mood_tags": ["quiet", "cozy", "scenic"],
-    "purpose_tags": ["work_study"],
+    "mood_tags": [
+      "quiet",
+      "cozy",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
     "access_tags": [],
     "curator_note": "Serene hand-drip specialty coffee house with stone wall garden views, quiet atmosphere, and spacious work tables.",
-    "visited_at": "2026-10"
+    "visited_at": "2025-07"
   },
   {
     "id": "cafe_012",
@@ -761,11 +1067,17 @@
     "lng": 126.7113,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["quiet", "cozy", "scenic"],
-    "purpose_tags": ["work_study"],
+    "mood_tags": [
+      "quiet",
+      "cozy",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "work_study"
+    ],
     "access_tags": [],
     "curator_note": "Calm forest-view specialty coffee spot with warm wooden interior, ideal for solo visitors and reading a book.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-03"
   },
   {
     "id": "cafe_013",
@@ -777,11 +1089,17 @@
     "lng": 126.7076,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["quiet", "cozy", "scenic"],
-    "purpose_tags": ["chatting"],
+    "mood_tags": [
+      "quiet",
+      "cozy",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
     "access_tags": [],
     "curator_note": "Slow-paced, homey oceanfront cafe offering panoramic sea views and must-try signature desserts.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-08"
   },
   {
     "id": "cafe_014",
@@ -793,10 +1111,15 @@
     "lng": 126.9222,
     "price_level": 2,
     "curator_rating": 4.8,
-    "mood_tags": ["lively", "scenic"],
-    "purpose_tags": ["chatting"],
+    "mood_tags": [
+      "lively",
+      "scenic"
+    ],
+    "purpose_tags": [
+      "chatting"
+    ],
     "access_tags": [],
     "curator_note": "Bright, sunlit European-style bakery cafe with panoramic ocean views and signature pastries, great for catching up with friends.",
-    "visited_at": "2026-10"
+    "visited_at": "2026-02"
   }
 ]
