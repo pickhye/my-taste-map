@@ -528,6 +528,68 @@
       box-shadow: var(--neu-inset-sm);
     }
 
+    .spot-badge.web-badge {
+      background-color: #5B21B6;
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .spot-card.web-card {
+      border: 1.5px solid #C4B5FD;
+      box-shadow: var(--neu-raised);
+    }
+
+    .beyond-map-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .beyond-suggestions-container {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .beyond-suggestions-container iframe {
+      width: 100%;
+      height: 160px;
+      border: none;
+      border-radius: 16px;
+      background: transparent;
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .beyond-sources-container {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-body);
+    }
+
+    .sources-label {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+
+    .sources-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sources-list a {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: break-word;
+    }
+
     .spot-category {
       font-size: 0.85rem;
       font-weight: 600;
@@ -1187,6 +1249,24 @@
           <div id="low-match-banner" class="status-banner hidden">
             No close match yet — here's the nearest curated spot.
           </div>
+
+          <section id="beyond-map-section" class="beyond-map-section hidden" aria-label="Beyond my map">
+            <h2 class="section-heading">Beyond my map</h2>
+            <div id="beyond-loading" class="neu-card loading-card hidden" role="status">
+              <div class="spinner" aria-hidden="true"></div>
+              <p id="beyond-loading-text" class="loading-text">Searching the web for similar places…</p>
+            </div>
+            <div id="beyond-notice" class="empty-card hidden" role="status"></div>
+            <div id="beyond-content" class="hidden">
+              <div id="beyond-picks-grid" class="also-grid"></div>
+              <div id="beyond-suggestions-container" class="beyond-suggestions-container hidden"></div>
+              <div id="beyond-sources-container" class="beyond-sources-container hidden">
+                <span class="sources-label">Sources:</span>
+                <ul id="beyond-sources-list" class="sources-list"></ul>
+              </div>
+            </div>
+          </section>
+
           <div id="empty-card" class="empty-card hidden">
             No spot matches these filters. Try turning one off.
           </div>
@@ -1375,6 +1455,17 @@
       const alsoGrid = document.getElementById("also-grid");
       const whyCard = document.getElementById("why-card");
       const whyParagraphs = document.getElementById("why-paragraphs");
+
+      const beyondMapSection = document.getElementById("beyond-map-section");
+      const beyondLoading = document.getElementById("beyond-loading");
+      const beyondNotice = document.getElementById("beyond-notice");
+      const beyondContent = document.getElementById("beyond-content");
+      const beyondPicksGrid = document.getElementById("beyond-picks-grid");
+      const beyondSuggestionsContainer = document.getElementById("beyond-suggestions-container");
+      const beyondSourcesContainer = document.getElementById("beyond-sources-container");
+      const beyondSourcesList = document.getElementById("beyond-sources-list");
+      let beyondAbortController = null;
+      let beyondTimeoutId = null;
 
       const btnPrevSpot = document.getElementById("btn-prev-spot");
       const btnResetMap = document.getElementById("btn-reset-map");
@@ -1676,9 +1767,27 @@
       }
 
       function resetResultViews() {
+        if (beyondAbortController) {
+          beyondAbortController.abort();
+          beyondAbortController = null;
+        }
+        if (beyondTimeoutId) {
+          clearTimeout(beyondTimeoutId);
+          beyondTimeoutId = null;
+        }
         errorCard.classList.add("hidden");
         errorCard.textContent = "";
         lowMatchBanner.classList.add("hidden");
+        beyondMapSection.classList.add("hidden");
+        beyondLoading.classList.add("hidden");
+        beyondNotice.classList.add("hidden");
+        beyondNotice.textContent = "";
+        beyondContent.classList.add("hidden");
+        beyondPicksGrid.replaceChildren();
+        beyondSuggestionsContainer.replaceChildren();
+        beyondSuggestionsContainer.classList.add("hidden");
+        beyondSourcesList.replaceChildren();
+        beyondSourcesContainer.classList.add("hidden");
         emptyCard.classList.add("hidden");
         topMatchContainer.classList.add("hidden");
         topMatchContainer.replaceChildren();
@@ -1738,6 +1847,162 @@
         whyCard.classList.remove("hidden");
       }
 
+      function showBeyondUnavailable() {
+        beyondLoading.classList.add("hidden");
+        beyondContent.classList.add("hidden");
+        beyondNotice.textContent = "Web search is unavailable right now. Here are the closest curated spots above.";
+        beyondNotice.classList.remove("hidden");
+      }
+
+      function renderBeyondPicks(data) {
+        beyondNotice.classList.add("hidden");
+        beyondPicksGrid.replaceChildren();
+        beyondSuggestionsContainer.replaceChildren();
+        beyondSourcesList.replaceChildren();
+
+        const picks = Array.isArray(data.picks) ? data.picks : [];
+        picks.forEach((pick) => {
+          const card = document.createElement("article");
+          card.className = "spot-card also-card web-card";
+
+          const header = document.createElement("div");
+          header.className = "spot-header";
+
+          const badge = document.createElement("span");
+          badge.className = "spot-badge web-badge";
+          badge.textContent = "Found on the web — not personally visited";
+          header.appendChild(badge);
+
+          if (pick.area) {
+            const areaEl = document.createElement("span");
+            areaEl.className = "spot-category";
+            areaEl.textContent = String(pick.area);
+            header.appendChild(areaEl);
+          }
+          card.appendChild(header);
+
+          const nameEl = document.createElement("h3");
+          nameEl.className = "spot-name";
+          const nameEn = pick.name_en ? String(pick.name_en) : "Web Spot";
+          const nameKo = pick.name_ko ? ` (${String(pick.name_ko)})` : "";
+          nameEl.textContent = `${nameEn}${nameKo}`;
+          card.appendChild(nameEl);
+
+          if (pick.why) {
+            const whyEl = document.createElement("p");
+            whyEl.className = "spot-note";
+            whyEl.textContent = String(pick.why);
+            card.appendChild(whyEl);
+          }
+
+          const safeUrl = getSafeHttpUrl(pick.maps_url);
+          if (safeUrl) {
+            const footer = document.createElement("div");
+            footer.className = "spot-footer";
+
+            const link = document.createElement("a");
+            link.className = "maps-btn";
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open in Google Maps ↗";
+            footer.appendChild(link);
+
+            card.appendChild(footer);
+          }
+
+          beyondPicksGrid.appendChild(card);
+        });
+
+        // Search suggestions iframe
+        if (typeof data.search_suggestions_html === "string" && data.search_suggestions_html.trim()) {
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+          iframe.srcdoc = data.search_suggestions_html;
+          iframe.title = "Search suggestions";
+          beyondSuggestionsContainer.appendChild(iframe);
+          beyondSuggestionsContainer.classList.remove("hidden");
+        } else {
+          beyondSuggestionsContainer.classList.add("hidden");
+        }
+
+        // Sources list
+        if (Array.isArray(data.sources) && data.sources.length > 0) {
+          const validSources = data.sources.filter((s) => s && s.uri);
+          if (validSources.length > 0) {
+            validSources.forEach((src) => {
+              const li = document.createElement("li");
+              const a = document.createElement("a");
+              a.href = getSafeHttpUrl(src.uri) || "#";
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = src.title ? String(src.title) : String(src.uri);
+              li.appendChild(a);
+              beyondSourcesList.appendChild(li);
+            });
+            beyondSourcesContainer.classList.remove("hidden");
+          } else {
+            beyondSourcesContainer.classList.add("hidden");
+          }
+        } else {
+          beyondSourcesContainer.classList.add("hidden");
+        }
+
+        beyondContent.classList.remove("hidden");
+      }
+
+      async function loadBeyondWebPicks(profile) {
+        if (beyondAbortController) {
+          beyondAbortController.abort();
+        }
+        if (beyondTimeoutId) {
+          clearTimeout(beyondTimeoutId);
+        }
+
+        beyondAbortController = new AbortController();
+        beyondTimeoutId = setTimeout(() => {
+          if (beyondAbortController) {
+            beyondAbortController.abort();
+          }
+        }, 70000);
+
+        beyondLoading.classList.remove("hidden");
+        beyondNotice.classList.add("hidden");
+        beyondNotice.textContent = "";
+        beyondContent.classList.add("hidden");
+
+        try {
+          const response = await fetch("/api/web-picks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profile: profile }),
+            signal: beyondAbortController.signal
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch (_parseErr) {
+            showBeyondUnavailable();
+            return;
+          }
+
+          if (response.ok && data && data.status === "ok" && Array.isArray(data.picks) && data.picks.length > 0) {
+            renderBeyondPicks(data);
+          } else {
+            showBeyondUnavailable();
+          }
+        } catch (_err) {
+          showBeyondUnavailable();
+        } finally {
+          if (beyondTimeoutId) {
+            clearTimeout(beyondTimeoutId);
+            beyondTimeoutId = null;
+          }
+          beyondLoading.classList.add("hidden");
+        }
+      }
+
       function renderSuccess(data) {
         resultsArea.classList.remove("hidden");
         resetResultViews();
@@ -1747,6 +2012,11 @@
 
         if (data.low_match === true) {
           lowMatchBanner.classList.remove("hidden");
+        }
+
+        if (data.needs_web === true && data.profile) {
+          beyondMapSection.classList.remove("hidden");
+          loadBeyondWebPicks(data.profile);
         }
 
         if (spots.length === 0) {

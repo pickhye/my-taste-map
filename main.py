@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import aclosing, asynccontextmanager
+from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
+import threading
 import time
 from typing import Any
+import urllib.parse
 import uuid
 
 from dotenv import load_dotenv
@@ -27,20 +31,176 @@ load_dotenv(dotenv_path=ENV_PATH)
 
 from taste_matcher.agent import root_agent
 from taste_matcher.tools import build_maps_link
+from taste_matcher.web_scout import web_scout_agent
 
 APP_NAME = "taste_matcher"
 session_service = InMemorySessionService()
+
 runner = Runner(
     app_name=APP_NAME,
     agent=root_agent,
     session_service=session_service,
 )
 
+web_scout_runner = Runner(
+    app_name=APP_NAME,
+    agent=web_scout_agent,
+    session_service=session_service,
+)
+
+# Daily in-memory rate limiter for web search
+_daily_lock = threading.Lock()
+_daily_counter_date: str = ""
+_daily_counter: int = 0
+
+VALID_CATEGORIES: frozenset[str] = frozenset({"cafe", "restaurant", "walk", "all"})
+VALID_MOODS: frozenset[str] = frozenset({"quiet", "cozy", "lively", "scenic"})
+VALID_PURPOSES: frozenset[str] = frozenset(
+    {"work_study", "solo_dining", "walking", "chatting"}
+)
+
+
+def _check_and_increment_daily_cap() -> bool:
+    """Checks whether the web search daily cap has been reached and increments if allowed."""
+    global _daily_counter_date, _daily_counter
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cap_str = os.getenv("WEB_DAILY_CAP", "60")
+    try:
+        cap_val = int(cap_str)
+    except ValueError:
+        cap_val = 60
+
+    with _daily_lock:
+        if _daily_counter_date != today_utc:
+            _daily_counter_date = today_utc
+            _daily_counter = 0
+        if _daily_counter >= cap_val:
+            return False
+        _daily_counter += 1
+        return True
+
+
+def _extract_grounding_info(events: list[Event]) -> tuple[list[dict[str, str]], str | None]:
+    """Extracts sources and search suggestion rendered HTML from events."""
+    sources: list[dict[str, str]] = []
+    seen_uris: set[str] = set()
+    search_suggestions_html: str | None = None
+
+    for event in events:
+        gm = getattr(event, "grounding_metadata", None)
+        if not gm:
+            continue
+
+        if search_suggestions_html is None:
+            sep = getattr(gm, "search_entry_point", None)
+            if isinstance(sep, dict):
+                rc = sep.get("rendered_content")
+            else:
+                rc = getattr(sep, "rendered_content", None)
+            if rc and isinstance(rc, str) and rc.strip():
+                search_suggestions_html = rc.strip()
+
+        chunks = getattr(gm, "grounding_chunks", None)
+        if isinstance(gm, dict):
+            chunks = gm.get("grounding_chunks")
+        if chunks and isinstance(chunks, list):
+            for chunk in chunks:
+                title = ""
+                uri = ""
+                if isinstance(chunk, dict):
+                    web = chunk.get("web")
+                    if isinstance(web, dict):
+                        title = web.get("title", "") or ""
+                        uri = web.get("uri", "") or ""
+                    else:
+                        title = chunk.get("title", "") or ""
+                        uri = chunk.get("uri", "") or ""
+                else:
+                    web = getattr(chunk, "web", None)
+                    if web:
+                        title = getattr(web, "title", "") or ""
+                        uri = getattr(web, "uri", "") or ""
+                    else:
+                        title = getattr(chunk, "title", "") or ""
+                        uri = getattr(chunk, "uri", "") or ""
+
+                title_str = str(title).strip()
+                uri_str = str(uri).strip()
+                if uri_str and uri_str not in seen_uris:
+                    seen_uris.add(uri_str)
+                    sources.append({"title": title_str or uri_str, "uri": uri_str})
+
+    return sources, search_suggestions_html
+
+
+def _parse_web_scout_picks(raw_text: str) -> list[dict[str, Any]]:
+    """Parses JSON text output from web_scout_agent into pick structures."""
+    if not raw_text or not raw_text.strip():
+        return []
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].startswith("```"):
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+
+    try:
+        data = json.loads(cleaned)
+    except Exception:
+        return []
+
+    if not isinstance(data, dict):
+        return []
+
+    raw_picks = data.get("picks")
+    if not isinstance(raw_picks, list):
+        return []
+
+    valid_picks: list[dict[str, Any]] = []
+    for item in raw_picks[:3]:
+        if not isinstance(item, dict):
+            continue
+        name_en = item.get("name_en")
+        if not name_en or not isinstance(name_en, str) or not name_en.strip():
+            continue
+
+        name_en_str = name_en.strip()
+        name_ko = item.get("name_ko")
+        name_ko_str = (
+            name_ko.strip()
+            if (isinstance(name_ko, str) and name_ko.strip())
+            else None
+        )
+
+        area = str(item.get("area") or "").strip()
+        why = str(item.get("why") or "").strip()[:300]
+
+        name_target = name_ko_str or name_en_str
+        encoded_query = urllib.parse.quote_plus(f"{name_target} Jeju")
+        maps_url = (
+            f"https://www.google.com/maps/search/?api=1&query={encoded_query}"
+        )
+
+        valid_picks.append(
+            {
+                "name_en": name_en_str,
+                "name_ko": name_ko_str,
+                "area": area,
+                "why": why,
+                "maps_url": maps_url,
+            }
+        )
+
+    return valid_picks
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
     await runner.close()
+    await web_scout_runner.close()
 
 
 app = FastAPI(title="My Taste Map", lifespan=lifespan)
@@ -48,6 +208,16 @@ app = FastAPI(title="My Taste Map", lifespan=lifespan)
 
 class RecommendRequest(BaseModel):
     query: str = ""
+
+
+class WebPicksProfile(BaseModel):
+    category: Any = None
+    mood_tags: Any = None
+    purpose_tags: Any = None
+
+
+class WebPicksRequest(BaseModel):
+    profile: WebPicksProfile | None = None
 
 
 @app.get("/")
@@ -126,10 +296,11 @@ async def recommend(payload: RecommendRequest):
     )
 
     last_search_result: dict[str, Any] | None = None
+    last_search_args: dict[str, Any] | None = None
     reply_text_parts: list[str] = []
 
     async def _execute_agent():
-        nonlocal last_search_result
+        nonlocal last_search_result, last_search_args
         new_message = types.Content(
             role="user",
             parts=[types.Part.from_text(text=cleaned_query)],
@@ -146,6 +317,15 @@ async def recommend(payload: RecommendRequest):
             async for event in event_stream:
                 if not isinstance(event, Event):
                     continue
+
+                # Collect function tool calls to extract arguments
+                for fc in event.get_function_calls():
+                    if fc.name == "search_jeju_spots" and isinstance(fc.args, dict):
+                        last_search_args = {
+                            "category": str(fc.args.get("category", "all") or "all"),
+                            "mood_tags": [str(m) for m in (fc.args.get("mood_tags") or [])],
+                            "purpose_tags": [str(p) for p in (fc.args.get("purpose_tags") or [])],
+                        }
 
                 # Collect function tool responses (if search_jeju_spots was called)
                 for fr in event.get_function_responses():
@@ -236,11 +416,187 @@ async def recommend(payload: RecommendRequest):
                 }
             )
 
+    profile = last_search_args if last_search_args is not None else None
+    force_web = os.getenv("FORCE_WEB_FALLBACK") == "1"
+    if profile is not None:
+        needs_web = True if force_web else (low_match is True)
+    else:
+        needs_web = False
+
     elapsed = round(time.perf_counter() - started_at, 2)
     return {
         "status": "ok",
         "reply_text": reply_text,
         "low_match": low_match,
         "spots": spots_list,
+        "profile": profile,
+        "needs_web": needs_web,
+        "elapsed_seconds": elapsed,
+    }
+
+
+@app.post("/api/web-picks")
+async def web_picks(payload: WebPicksRequest):
+    """Fetches real-time web-grounded recommendations using Web Scout agent."""
+    started_at = time.perf_counter()
+
+    if payload.profile is None:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "status": "error",
+                "message": "Missing taste profile.",
+                "picks": [],
+                "sources": [],
+                "search_suggestions_html": None,
+            },
+        )
+
+    cat_raw = payload.profile.category
+    moods_raw = payload.profile.mood_tags
+    purposes_raw = payload.profile.purpose_tags
+
+    if not isinstance(cat_raw, str) or cat_raw not in VALID_CATEGORIES:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "status": "error",
+                "message": "Invalid category in taste profile.",
+                "picks": [],
+                "sources": [],
+                "search_suggestions_html": None,
+            },
+        )
+
+    if (
+        not isinstance(moods_raw, list)
+        or len(moods_raw) > 3
+        or not all(isinstance(m, str) and m in VALID_MOODS for m in moods_raw)
+    ):
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "status": "error",
+                "message": "Invalid mood_tags in taste profile.",
+                "picks": [],
+                "sources": [],
+                "search_suggestions_html": None,
+            },
+        )
+
+    if (
+        not isinstance(purposes_raw, list)
+        or len(purposes_raw) > 3
+        or not all(isinstance(p, str) and p in VALID_PURPOSES for p in purposes_raw)
+    ):
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "status": "error",
+                "message": "Invalid purpose_tags in taste profile.",
+                "picks": [],
+                "sources": [],
+                "search_suggestions_html": None,
+            },
+        )
+
+    # Check daily rate limit
+    if not _check_and_increment_daily_cap():
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content={
+                "status": "error",
+                "message": "Web search is resting for today. Try again tomorrow.",
+            },
+        )
+
+    mood_str = ", ".join(moods_raw)
+    purpose_str = ", ".join(purposes_raw)
+    prompt_text = f"Taste profile: mood={mood_str}; purpose={purpose_str}; category={cat_raw}. Find places in Jeju."
+
+    user_id = str(uuid.uuid4())
+    session_id = str(uuid.uuid4())
+    abort_signal = asyncio.Event()
+
+    await session_service.create_session(
+        app_name=APP_NAME,
+        user_id=user_id,
+        session_id=session_id,
+    )
+
+    collected_events: list[Event] = []
+    reply_text_parts: list[str] = []
+
+    async def _execute_web_scout():
+        new_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=prompt_text)],
+        )
+
+        async with aclosing(
+            web_scout_runner.run_async(
+                user_id=user_id,
+                session_id=session_id,
+                new_message=new_message,
+                abort_signal=abort_signal,
+            )
+        ) as event_stream:
+            async for event in event_stream:
+                if not isinstance(event, Event):
+                    continue
+                collected_events.append(event)
+                if event.is_final_response() and event.content and event.content.parts:
+                    for part in event.content.parts:
+                        if getattr(part, "thought", False):
+                            continue
+                        if part.text:
+                            reply_text_parts.append(part.text)
+
+    try:
+        await asyncio.wait_for(_execute_web_scout(), timeout=60.0)
+    except asyncio.TimeoutError:
+        abort_signal.set()
+        return JSONResponse(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            content={
+                "status": "error",
+                "message": "The web search request timed out.",
+                "picks": [],
+                "sources": [],
+                "search_suggestions_html": None,
+            },
+        )
+    except Exception:
+        abort_signal.set()
+        return JSONResponse(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            content={
+                "status": "error",
+                "message": "Failed to scout web places at this time.",
+                "picks": [],
+                "sources": [],
+                "search_suggestions_html": None,
+            },
+        )
+    finally:
+        try:
+            await session_service.delete_session(
+                app_name=APP_NAME,
+                user_id=user_id,
+                session_id=session_id,
+            )
+        except Exception:
+            pass
+
+    raw_output_text = "\n".join(reply_text_parts).strip()
+    picks = _parse_web_scout_picks(raw_output_text)
+    sources, search_suggestions_html = _extract_grounding_info(collected_events)
+
+    elapsed = round(time.perf_counter() - started_at, 2)
+    return {
+        "status": "ok",
+        "picks": picks,
+        "sources": sources,
+        "search_suggestions_html": search_suggestions_html,
         "elapsed_seconds": elapsed,
     }
