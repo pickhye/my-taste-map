@@ -547,6 +547,19 @@
       gap: 14px;
     }
 
+    .beyond-label {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-body);
+      font-weight: 500;
+    }
+
+    .manual-web-search-container {
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
     .beyond-suggestions-container {
       width: 100%;
       margin-top: 8px;
@@ -1250,23 +1263,6 @@
             No close match yet — here's the nearest curated spot.
           </div>
 
-          <section id="beyond-map-section" class="beyond-map-section hidden" aria-label="Beyond my map">
-            <h2 class="section-heading">Beyond my map</h2>
-            <div id="beyond-loading" class="neu-card loading-card hidden" role="status">
-              <div class="spinner" aria-hidden="true"></div>
-              <p id="beyond-loading-text" class="loading-text">Searching the web for similar places…</p>
-            </div>
-            <div id="beyond-notice" class="empty-card hidden" role="status"></div>
-            <div id="beyond-content" class="hidden">
-              <div id="beyond-picks-grid" class="also-grid"></div>
-              <div id="beyond-suggestions-container" class="beyond-suggestions-container hidden"></div>
-              <div id="beyond-sources-container" class="beyond-sources-container hidden">
-                <span class="sources-label">Sources:</span>
-                <ul id="beyond-sources-list" class="sources-list"></ul>
-              </div>
-            </div>
-          </section>
-
           <div id="empty-card" class="empty-card hidden">
             No spot matches these filters. Try turning one off.
           </div>
@@ -1282,6 +1278,32 @@
             <h2>Why it fits</h2>
             <div id="why-paragraphs" class="why-paragraphs"></div>
           </article>
+
+          <section id="beyond-map-section" class="beyond-map-section hidden" aria-label="Beyond my map">
+            <div class="beyond-header">
+              <h2 class="section-heading">Beyond my map</h2>
+              <p class="beyond-label">Found on the web — not personally visited</p>
+            </div>
+            <div id="beyond-loading" class="neu-card loading-card hidden" role="status">
+              <div class="spinner" aria-hidden="true"></div>
+              <p id="beyond-loading-text" class="loading-text">Searching the web for similar places…</p>
+            </div>
+            <div id="beyond-notice" class="empty-card hidden" role="status"></div>
+            <div id="beyond-content" class="hidden">
+              <div id="beyond-picks-grid" class="also-grid"></div>
+              <div id="beyond-suggestions-container" class="beyond-suggestions-container hidden"></div>
+              <div id="beyond-sources-container" class="beyond-sources-container hidden">
+                <span class="sources-label">Sources:</span>
+                <ul id="beyond-sources-list" class="sources-list"></ul>
+              </div>
+            </div>
+          </section>
+
+          <div id="manual-web-search-container" class="manual-web-search-container hidden">
+            <button type="button" id="btn-manual-web-search" class="secondary-btn">
+              Not what you're looking for? Search the web
+            </button>
+          </div>
         </section>
       </div>
 
@@ -1464,8 +1486,12 @@
       const beyondSuggestionsContainer = document.getElementById("beyond-suggestions-container");
       const beyondSourcesContainer = document.getElementById("beyond-sources-container");
       const beyondSourcesList = document.getElementById("beyond-sources-list");
+      const manualWebSearchContainer = document.getElementById("manual-web-search-container");
+      const btnManualWebSearch = document.getElementById("btn-manual-web-search");
       let beyondAbortController = null;
       let beyondTimeoutId = null;
+      let isWebPicksActive = false;
+      let currentTasteProfile = null;
 
       const btnPrevSpot = document.getElementById("btn-prev-spot");
       const btnResetMap = document.getElementById("btn-reset-map");
@@ -1766,6 +1792,37 @@
         return card;
       }
 
+      function getValidProfile(profile) {
+        const validCategories = new Set(["cafe", "restaurant", "walk", "all"]);
+        const validMoods = new Set(["quiet", "cozy", "lively", "scenic"]);
+        const validPurposes = new Set(["work_study", "solo_dining", "walking", "chatting"]);
+
+        let cat = profile && typeof profile.category === "string" ? profile.category.trim().toLowerCase() : "all";
+        if (!validCategories.has(cat)) cat = "all";
+
+        let moods = [];
+        if (profile && Array.isArray(profile.mood_tags)) {
+          moods = profile.mood_tags
+            .filter((m) => typeof m === "string" && validMoods.has(m.trim().toLowerCase()))
+            .map((m) => m.trim().toLowerCase())
+            .slice(0, 3);
+        }
+
+        let purposes = [];
+        if (profile && Array.isArray(profile.purpose_tags)) {
+          purposes = profile.purpose_tags
+            .filter((p) => typeof p === "string" && validPurposes.has(p.trim().toLowerCase()))
+            .map((p) => p.trim().toLowerCase())
+            .slice(0, 3);
+        }
+
+        return {
+          category: cat,
+          mood_tags: moods,
+          purpose_tags: purposes
+        };
+      }
+
       function resetResultViews() {
         if (beyondAbortController) {
           beyondAbortController.abort();
@@ -1775,6 +1832,9 @@
           clearTimeout(beyondTimeoutId);
           beyondTimeoutId = null;
         }
+        isWebPicksActive = false;
+        currentTasteProfile = null;
+
         errorCard.classList.add("hidden");
         errorCard.textContent = "";
         lowMatchBanner.classList.add("hidden");
@@ -1795,6 +1855,8 @@
         alsoGrid.replaceChildren();
         whyCard.classList.add("hidden");
         whyParagraphs.replaceChildren();
+        manualWebSearchContainer.classList.add("hidden");
+        btnManualWebSearch.disabled = false;
       }
 
       function startLoadingUI() {
@@ -1847,11 +1909,12 @@
         whyCard.classList.remove("hidden");
       }
 
-      function showBeyondUnavailable() {
+      function showBeyondUnavailable(message) {
         beyondLoading.classList.add("hidden");
         beyondContent.classList.add("hidden");
-        beyondNotice.textContent = "Web search is unavailable right now. Here are the closest curated spots above.";
+        beyondNotice.textContent = message || "Web search is unavailable right now.";
         beyondNotice.classList.remove("hidden");
+        beyondMapSection.classList.remove("hidden");
       }
 
       function renderBeyondPicks(data) {
@@ -1952,6 +2015,12 @@
       }
 
       async function loadBeyondWebPicks(profile) {
+        if (isWebPicksActive) return;
+        isWebPicksActive = true;
+
+        manualWebSearchContainer.classList.add("hidden");
+        btnManualWebSearch.disabled = true;
+
         if (beyondAbortController) {
           beyondAbortController.abort();
         }
@@ -1966,16 +2035,19 @@
           }
         }, 70000);
 
+        beyondMapSection.classList.remove("hidden");
         beyondLoading.classList.remove("hidden");
         beyondNotice.classList.add("hidden");
         beyondNotice.textContent = "";
         beyondContent.classList.add("hidden");
 
+        const validProfile = getValidProfile(profile);
+
         try {
           const response = await fetch("/api/web-picks", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ profile: profile }),
+            body: JSON.stringify({ profile: validProfile }),
             signal: beyondAbortController.signal
           });
 
@@ -1983,17 +2055,20 @@
           try {
             data = await response.json();
           } catch (_parseErr) {
-            showBeyondUnavailable();
+            showBeyondUnavailable("Web search is unavailable right now.");
             return;
           }
 
           if (response.ok && data && data.status === "ok" && Array.isArray(data.picks) && data.picks.length > 0) {
             renderBeyondPicks(data);
           } else {
-            showBeyondUnavailable();
+            const msg = (data && typeof data.message === "string" && data.message.trim())
+              ? data.message
+              : "Web search is unavailable right now.";
+            showBeyondUnavailable(msg);
           }
         } catch (_err) {
-          showBeyondUnavailable();
+          showBeyondUnavailable("Web search is unavailable right now.");
         } finally {
           if (beyondTimeoutId) {
             clearTimeout(beyondTimeoutId);
@@ -2009,40 +2084,50 @@
 
         const replyText = typeof data.reply_text === "string" ? data.reply_text : "";
         const spots = Array.isArray(data.spots) ? data.spots : [];
+        currentTasteProfile = getValidProfile(data.profile);
+
+        const hasActiveFilter = (chipBus.getAttribute("aria-pressed") === "true") ||
+                                (chipEnglish.getAttribute("aria-pressed") === "true");
 
         if (data.low_match === true) {
           lowMatchBanner.classList.remove("hidden");
         }
 
-        if (data.needs_web === true && data.profile) {
-          beyondMapSection.classList.remove("hidden");
-          loadBeyondWebPicks(data.profile);
-        }
-
         if (spots.length === 0) {
+          if (hasActiveFilter) {
+            emptyCard.textContent = "No spot matches these filters. Try turning one off.";
+          } else {
+            emptyCard.textContent = "No close match in my curated map yet.";
+          }
           emptyCard.classList.remove("hidden");
-          renderWhyParagraphs(replyText);
-          return;
-        }
+        } else {
+          const topIdx = pickTopMatchIndex(spots, replyText);
+          const topSpot = spots[topIdx];
+          const otherSpots = spots.filter((_, idx) => idx !== topIdx);
 
-        const topIdx = pickTopMatchIndex(spots, replyText);
-        const topSpot = spots[topIdx];
-        const otherSpots = spots.filter((_, idx) => idx !== topIdx);
+          topMatchContainer.appendChild(createSpotCardElement(topSpot, true));
+          topMatchContainer.classList.remove("hidden");
 
-        topMatchContainer.appendChild(createSpotCardElement(topSpot, true));
-        topMatchContainer.classList.remove("hidden");
+          if (otherSpots.length > 0) {
+            otherSpots.forEach((spot) => {
+              alsoGrid.appendChild(createSpotCardElement(spot, false));
+            });
+            alsoSection.classList.remove("hidden");
+          }
 
-        if (otherSpots.length > 0) {
-          otherSpots.forEach((spot) => {
-            alsoGrid.appendChild(createSpotCardElement(spot, false));
-          });
-          alsoSection.classList.remove("hidden");
+          if (topSpot && topSpot.id) {
+            focusSpotOnMapById(String(topSpot.id));
+          }
         }
 
         renderWhyParagraphs(replyText);
 
-        if (topSpot && topSpot.id) {
-          focusSpotOnMapById(String(topSpot.id));
+        const shouldAutoFetchWeb = (data.needs_web === true || spots.length === 0);
+        if (shouldAutoFetchWeb) {
+          loadBeyondWebPicks(currentTasteProfile);
+        } else {
+          manualWebSearchContainer.classList.remove("hidden");
+          btnManualWebSearch.disabled = false;
         }
       }
 
@@ -2511,6 +2596,11 @@
 
       btnResetMap.addEventListener("click", () => {
         resetJejuView();
+      });
+
+      btnManualWebSearch.addEventListener("click", () => {
+        if (isWebPicksActive) return;
+        loadBeyondWebPicks(currentTasteProfile);
       });
 
       updateCharCounter();
