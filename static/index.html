@@ -51,10 +51,73 @@
       outline-offset: 3px;
     }
 
-    .page-shell {
+    .app-container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 28px 20px 48px;
+      padding: 20px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .app-container {
+        padding: 28px 28px 56px;
+        gap: 28px;
+      }
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      width: 100%;
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .top-nav {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 10px;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: none;
+      background-color: var(--bg);
+      border-radius: 999px;
+      box-shadow: var(--neu-raised-sm);
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-title);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      flex: 1 0 auto;
+      transition: box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--primary);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      box-shadow: var(--neu-inset-sm);
+      color: var(--primary);
+    }
+
+    /* Home 2-Column Layout */
+    .page-shell {
       display: grid;
       grid-template-columns: 1fr;
       gap: 28px;
@@ -64,7 +127,6 @@
     @media (min-width: 900px) {
       .page-shell {
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        padding: 36px 28px 56px;
         gap: 32px;
       }
 
@@ -90,6 +152,12 @@
       border-radius: var(--radius);
       box-shadow: var(--neu-raised);
       padding: 24px;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
     /* 1. Hero */
@@ -146,13 +214,14 @@
       background-color: var(--bg);
       border-radius: var(--radius);
       box-shadow: var(--neu-raised);
-      padding: 16px 14px;
+      padding: 18px 16px;
+      min-height: 82px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       color: var(--text-title);
       font-family: inherit;
       font-size: 0.98rem;
@@ -172,14 +241,8 @@
     }
 
     .example-emoji {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       line-height: 1;
-    }
-
-    .example-sub {
-      font-size: 0.78rem;
-      font-weight: 400;
-      color: var(--text-body);
     }
 
     /* 3. Search Card */
@@ -274,6 +337,11 @@
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       box-shadow: 6px 6px 14px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
       transition: background-color 0.18s ease, transform 0.15s ease, opacity 0.18s ease;
     }
@@ -289,6 +357,35 @@
 
     .primary-btn:disabled {
       opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised-sm);
+      color: var(--primary);
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: box-shadow 0.16s ease, transform 0.15s ease;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -517,6 +614,7 @@
       font-size: 0.86rem;
       font-weight: 600;
       text-decoration: none;
+      margin-left: auto;
       transition: box-shadow 0.16s ease;
     }
 
@@ -699,6 +797,256 @@
       text-decoration: underline;
     }
 
+    /* News Tab */
+    .page-title {
+      margin: 0 0 12px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-title);
+      letter-spacing: -0.02em;
+    }
+
+    .lead-copy {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--text-body);
+      max-width: 72ch;
+    }
+
+    .how-title {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .step-card {
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset-sm);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-text {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text-title);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    /* Themes Tab */
+    .themes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .themes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .theme-card {
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .theme-card h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+
+    .theme-desc {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--text-body);
+    }
+
+    .theme-places-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      counter-reset: theme-stop;
+    }
+
+    .theme-place-item {
+      counter-increment: theme-stop;
+      border-radius: 18px;
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset-sm);
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .theme-stop-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised-sm);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .theme-place-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .theme-place-name {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-title);
+      overflow-wrap: break-word;
+    }
+
+    .theme-place-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-body);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .theme-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* Festivals Tab */
+    .festivals-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .large-raised-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 26px;
+      border-radius: var(--radius);
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: box-shadow 0.16s ease, transform 0.15s ease;
+    }
+
+    .large-raised-btn:hover {
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .aux-link {
+      color: var(--primary);
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .festivals-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .festivals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .festival-card {
+      background-color: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: var(--neu-raised);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .festival-card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--text-title);
+    }
+
+    .festival-meta {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-body);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -710,153 +1058,251 @@
   </style>
 </head>
 <body>
-  <main class="page-shell">
-    <div class="main-column">
-      <!-- 1. Hero -->
-      <header class="neu-card hero">
-        <div class="hero-badge" aria-hidden="true">🏝️</div>
-        <div class="hero-text">
-          <h1>My Taste Map</h1>
-          <p>Your Favorite Places, Found in Jeju</p>
-        </div>
-      </header>
+  <div class="app-container">
+    <!-- Top Navigation -->
+    <nav class="top-nav" role="tablist" aria-label="Main sections">
+      <button
+        type="button"
+        class="nav-tab"
+        role="tab"
+        id="tab-home"
+        data-tab="home"
+        aria-controls="panel-home"
+        aria-selected="true"
+      >Home</button>
+      <button
+        type="button"
+        class="nav-tab"
+        role="tab"
+        id="tab-news"
+        data-tab="news"
+        aria-controls="panel-news"
+        aria-selected="false"
+      >News</button>
+      <button
+        type="button"
+        class="nav-tab"
+        role="tab"
+        id="tab-themes"
+        data-tab="themes"
+        aria-controls="panel-themes"
+        aria-selected="false"
+      >Themes</button>
+      <button
+        type="button"
+        class="nav-tab"
+        role="tab"
+        id="tab-festivals"
+        data-tab="festivals"
+        aria-controls="panel-festivals"
+        aria-selected="false"
+      >Festivals &amp; Events</button>
+    </nav>
 
-      <!-- 2. Example Cards -->
-      <section class="examples-grid" aria-label="Example prompts">
-        <button
-          type="button"
-          class="example-card"
-          data-example="A cozy cafe where I can work on my laptop"
-          aria-pressed="false"
-        >
-          <span class="example-emoji" aria-hidden="true">☕</span>
-          <span>Cafe</span>
-          <span class="example-sub">Cozy laptop spot</span>
-        </button>
-        <button
-          type="button"
-          class="example-card"
-          data-example="A lively local restaurant to chat with friends"
-          aria-pressed="false"
-        >
-          <span class="example-emoji" aria-hidden="true">🍽️</span>
-          <span>Restaurant</span>
-          <span class="example-sub">Lively local dining</span>
-        </button>
-        <button
-          type="button"
-          class="example-card"
-          data-example="A quiet scenic beach for a walk"
-          aria-pressed="false"
-        >
-          <span class="example-emoji" aria-hidden="true">🥾</span>
-          <span>Walk</span>
-          <span class="example-sub">Quiet scenic route</span>
-        </button>
-      </section>
-
-      <!-- 3. Search Card -->
-      <section class="neu-card" aria-label="Search curated Jeju spots">
-        <form id="recommend-form" class="search-form" novalidate>
-          <label class="input-label" for="query-input">
-            <span>Describe a place you love or paste a Google Maps link</span>
-            <span id="char-counter" class="char-counter">0 / 500</span>
-          </label>
-          <textarea
-            id="query-input"
-            class="neu-textarea"
-            maxlength="500"
-            placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
-          ></textarea>
-
-          <div class="search-controls">
-            <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
-              <button
-                type="button"
-                id="chip-bus"
-                class="toggle-chip"
-                aria-pressed="false"
-              >🚌 Bus Accessible</button>
-              <button
-                type="button"
-                id="chip-english"
-                class="toggle-chip"
-                aria-pressed="false"
-              >🇬🇧 English Menu</button>
-            </div>
-            <button type="submit" id="submit-btn" class="primary-btn">Find Jeju Spots</button>
+    <!-- HOME TAB PANEL -->
+    <main id="panel-home" class="page-shell" role="tabpanel" aria-labelledby="tab-home">
+      <div class="main-column">
+        <!-- 1. Hero -->
+        <header class="neu-card hero">
+          <div class="hero-badge" aria-hidden="true">🏝️</div>
+          <div class="hero-text">
+            <h1>My Taste Map</h1>
+            <p>Your Favorite Places, Found in Jeju</p>
           </div>
-        </form>
+        </header>
+
+        <!-- 2. Example Cards -->
+        <section class="examples-grid" aria-label="Example prompts">
+          <button
+            type="button"
+            class="example-card"
+            data-example="A cozy cafe where I can work on my laptop"
+            aria-pressed="false"
+          >
+            <span class="example-emoji" aria-hidden="true">☕</span>
+            <span>Cafe</span>
+          </button>
+          <button
+            type="button"
+            class="example-card"
+            data-example="A lively local restaurant to chat with friends"
+            aria-pressed="false"
+          >
+            <span class="example-emoji" aria-hidden="true">🍽️</span>
+            <span>Restaurant</span>
+          </button>
+          <button
+            type="button"
+            class="example-card"
+            data-example="A quiet scenic beach for a walk"
+            aria-pressed="false"
+          >
+            <span class="example-emoji" aria-hidden="true">🥾</span>
+            <span>Walk</span>
+          </button>
+        </section>
+
+        <!-- 3. Search Card -->
+        <section class="neu-card" aria-label="Search curated Jeju spots">
+          <form id="recommend-form" class="search-form" novalidate>
+            <label class="input-label" for="query-input">
+              <span>Describe a place you love or paste a Google Maps link</span>
+              <span id="char-counter" class="char-counter">0 / 500</span>
+            </label>
+            <textarea
+              id="query-input"
+              class="neu-textarea"
+              maxlength="500"
+              placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
+            ></textarea>
+
+            <div class="search-controls">
+              <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
+                <button
+                  type="button"
+                  id="chip-bus"
+                  class="toggle-chip"
+                  aria-pressed="false"
+                >🚌 Bus Accessible</button>
+                <button
+                  type="button"
+                  id="chip-english"
+                  class="toggle-chip"
+                  aria-pressed="false"
+                >🇬🇧 English Menu</button>
+              </div>
+              <button type="submit" id="submit-btn" class="primary-btn">Find Jeju Spots</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 4. Results Area -->
+        <section id="results-area" class="results-area hidden" aria-live="polite">
+          <div id="loading-card" class="neu-card loading-card hidden" role="status">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loading-text" class="loading-text">Reading your taste…</p>
+          </div>
+
+          <div id="error-card" class="error-card hidden" role="alert"></div>
+          <div id="low-match-banner" class="status-banner hidden">
+            No close match yet — here's the nearest curated spot.
+          </div>
+          <div id="empty-card" class="empty-card hidden">
+            No spot matches these filters. Try turning one off.
+          </div>
+
+          <div id="top-match-container" class="hidden"></div>
+
+          <div id="also-section" class="hidden">
+            <h2 class="section-heading">Also consider</h2>
+            <div id="also-grid" class="also-grid" style="margin-top: 12px;"></div>
+          </div>
+
+          <article id="why-card" class="neu-card why-card hidden">
+            <h2>Why it fits</h2>
+            <div id="why-paragraphs" class="why-paragraphs"></div>
+          </article>
+        </section>
+      </div>
+
+      <!-- 5. Map Card -->
+      <aside class="map-column" aria-label="Curated Jeju map">
+        <section class="neu-card map-card">
+          <div>
+            <p class="map-eyebrow">CURATED JEJU MAP</p>
+            <h2 class="map-title">Explore Local Spots</h2>
+          </div>
+
+          <div class="map-frame">
+            <div id="jeju-map" role="region" aria-label="Interactive map of curated Jeju spots"></div>
+          </div>
+
+          <div class="map-controls">
+            <button
+              type="button"
+              id="btn-prev-spot"
+              class="icon-circle-btn"
+              aria-label="Previous Spot"
+              title="Prev Spot"
+            >‹</button>
+            <button
+              type="button"
+              id="btn-reset-map"
+              class="icon-circle-btn"
+              aria-label="Reset Jeju View"
+              title="Reset Jeju View"
+            >↺</button>
+            <button
+              type="button"
+              id="btn-next-spot"
+              class="icon-circle-btn"
+              aria-label="Next Spot"
+              title="Next Spot"
+            >›</button>
+          </div>
+          <p id="map-status" class="map-status">Loading curated Jeju spots…</p>
+        </section>
+      </aside>
+    </main>
+
+    <!-- NEWS TAB PANEL -->
+    <section id="panel-news" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-news">
+      <article class="neu-card">
+        <h1 class="page-title">Welcome to Jeju 🍊</h1>
+        <p class="lead-copy">Hi, I'm Summer, a local living in Jeju. I made My Taste Map for anyone living in or visiting Jeju — from locals to exchange students — who misses their favorite places back home. Tell the map what you love, and it will point you to a Jeju spot with the same feeling. No ads, no sponsorships — just hand-picked places.</p>
+      </article>
+
+      <section aria-label="How it works">
+        <h2 class="how-title">How it works</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number" aria-hidden="true">1</div>
+            <p class="step-text">Tell us a place you loved back home.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number" aria-hidden="true">2</div>
+            <p class="step-text">We read its mood and purpose.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number" aria-hidden="true">3</div>
+            <p class="step-text">You get curated Jeju spots with a Google Maps link.</p>
+          </div>
+        </div>
       </section>
 
-      <!-- 4. Results Area -->
-      <section id="results-area" class="results-area hidden" aria-live="polite">
-        <div id="loading-card" class="neu-card loading-card hidden" role="status">
-          <div class="spinner" aria-hidden="true"></div>
-          <p id="loading-text" class="loading-text">Reading your taste…</p>
-        </div>
+      <div class="cta-row">
+        <button type="button" id="btn-try-now" class="primary-btn">Try it now</button>
+      </div>
+    </section>
 
-        <div id="error-card" class="error-card hidden" role="alert"></div>
-        <div id="low-match-banner" class="status-banner hidden">
-          No close match yet — here's the nearest curated spot.
-        </div>
-        <div id="empty-card" class="empty-card hidden">
-          No spot matches these filters. Try turning one off.
-        </div>
+    <!-- THEMES TAB PANEL -->
+    <section id="panel-themes" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-themes">
+      <div id="themes-grid" class="themes-grid"></div>
+    </section>
 
-        <div id="top-match-container" class="hidden"></div>
-
-        <div id="also-section" class="hidden">
-          <h2 class="section-heading">Also consider</h2>
-          <div id="also-grid" class="also-grid" style="margin-top: 12px;"></div>
-        </div>
-
-        <article id="why-card" class="neu-card why-card hidden">
-          <h2>Why it fits</h2>
-          <div id="why-paragraphs" class="why-paragraphs"></div>
-        </article>
-      </section>
-    </div>
-
-    <!-- 5. Map Card -->
-    <aside class="map-column" aria-label="Curated Jeju map">
-      <section class="neu-card map-card">
+    <!-- FESTIVALS & EVENTS TAB PANEL -->
+    <section id="panel-festivals" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-festivals">
+      <article class="neu-card festivals-hero">
         <div>
-          <p class="map-eyebrow">CURATED JEJU MAP</p>
-          <h2 class="map-title">Explore Local Spots</h2>
+          <h1 class="page-title">Festivals &amp; Events</h1>
+          <p class="lead-copy">Jeju's official festival calendar is run by Visit Jeju. Check what's on during your stay.</p>
         </div>
-
-        <div class="map-frame">
-          <div id="jeju-map" role="region" aria-label="Interactive map of curated Jeju spots"></div>
-        </div>
-
-        <div class="map-controls">
-          <button
-            type="button"
-            id="btn-prev-spot"
-            class="icon-circle-btn"
-            aria-label="Previous Spot"
-            title="Prev Spot"
-          >‹</button>
-          <button
-            type="button"
-            id="btn-reset-map"
-            class="icon-circle-btn"
-            aria-label="Reset Jeju View"
-            title="Reset Jeju View"
-          >↺</button>
-          <button
-            type="button"
-            id="btn-next-spot"
-            class="icon-circle-btn"
-            aria-label="Next Spot"
-            title="Next Spot"
-          >›</button>
-        </div>
-        <p id="map-status" class="map-status">Loading curated Jeju spots…</p>
-      </section>
-    </aside>
-  </main>
+        <a
+          class="large-raised-btn"
+          href="https://www.visitjeju.net/en/festival/list?menuId=DOM_700000000010777&cate1cd=cate0000001360#p1&year=2026&month=12&state=all"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Open the official festival calendar ↗</a>
+        <a
+          class="aux-link"
+          href="https://jejunolda.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Local arts &amp; culture events (Jeju Nolda) ↗</a>
+      </article>
+      <div id="festivals-list" class="festivals-grid hidden"></div>
+    </section>
+  </div>
 
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -870,6 +1316,7 @@
       const MOOD_TAGS = new Set(["quiet", "cozy", "lively", "scenic"]);
       const PURPOSE_TAGS = new Set(["work_study", "solo_dining", "walking", "chatting"]);
       const ACCESS_TAGS = new Set(["bus_accessible", "english_menu"]);
+      const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
       const LOADING_STEPS = [
         "Reading your taste…",
@@ -879,7 +1326,36 @@
       const CLIENT_TIMEOUT_MS = 45000;
       const LOADING_STEP_MS = 5000;
 
-      // DOM elements
+      const VALID_TABS = new Set(["home", "news", "themes", "festivals"]);
+
+      const THEMES = [
+        {
+          title: "Cafe Tour",
+          description: "Cozy, quiet local cafes in Jeju City loved by students and remote workers.",
+          places: ["Chaesek", "Nube Coffee", "haebb"]
+        },
+        {
+          title: "West Jeju One-Day Trip",
+          description: "A scenic coastal route from Handam's emerald trail to a stone-wall cafe, Geumneung sunset, and lively local chicken.",
+          places: ["Handam Coastal Walk", "Dongmyeong Bus Stop Cafe", "Geumneung Beach", "Masire Chicken"]
+        }
+      ];
+
+      const FESTIVALS = [];
+
+      // Navigation elements
+      const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
+      const panels = {
+        home: document.getElementById("panel-home"),
+        news: document.getElementById("panel-news"),
+        themes: document.getElementById("panel-themes"),
+        festivals: document.getElementById("panel-festivals")
+      };
+      const btnTryNow = document.getElementById("btn-try-now");
+      const themesGrid = document.getElementById("themes-grid");
+      const festivalsList = document.getElementById("festivals-list");
+
+      // Home DOM elements
       const form = document.getElementById("recommend-form");
       const queryInput = document.getElementById("query-input");
       const charCounter = document.getElementById("char-counter");
@@ -909,12 +1385,14 @@
       let loadingTimerId = null;
       let isSubmitting = false;
 
-      // Map state
+      // Map & spots state
       let map = null;
+      let allLoadedSpots = [];
       let mappableSpots = [];
       let markersById = new Map();
-      let selectedSpotId = null;
+      let selectedSpotIds = new Set();
       let currentSpotIndex = -1;
+      let pendingMapHighlightIds = null;
 
       function prefersReducedMotion() {
         return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -949,11 +1427,98 @@
         return String(tag || "").replace(/_/g, " ");
       }
 
+      function formatVisitedAt(visitedAt) {
+        if (visitedAt === null || visitedAt === undefined) return "";
+        const trimmed = String(visitedAt).trim();
+        if (!trimmed) return "";
+
+        const match = /^(\d{4})-(\d{2})$/.exec(trimmed);
+        if (match) {
+          const year = match[1];
+          const monthIdx = parseInt(match[2], 10) - 1;
+          if (monthIdx >= 0 && monthIdx < 12) {
+            return `Visited ${MONTH_NAMES[monthIdx]} ${year}`;
+          }
+        }
+        return `Visited ${trimmed}`;
+      }
+
+      function isValidCoord(spot) {
+        return Boolean(
+          spot &&
+          typeof spot.lat === "number" &&
+          typeof spot.lng === "number" &&
+          Number.isFinite(spot.lat) &&
+          Number.isFinite(spot.lng)
+        );
+      }
+
+      // --- Hash Routing ---
+      function getTabFromHash() {
+        const raw = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+        return VALID_TABS.has(raw) ? raw : "home";
+      }
+
+      function activateTab(tabName) {
+        const target = VALID_TABS.has(tabName) ? tabName : "home";
+
+        navTabs.forEach((btn) => {
+          const isSelected = btn.getAttribute("data-tab") === target;
+          btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+        });
+
+        Object.keys(panels).forEach((key) => {
+          const panel = panels[key];
+          if (!panel) return;
+          if (key === target) {
+            panel.classList.remove("hidden");
+          } else {
+            panel.classList.add("hidden");
+          }
+        });
+
+        if (target === "home" && map) {
+          requestAnimationFrame(() => {
+            map.invalidateSize();
+            if (Array.isArray(pendingMapHighlightIds) && pendingMapHighlightIds.length > 0) {
+              const idsToHighlight = pendingMapHighlightIds;
+              pendingMapHighlightIds = null;
+              highlightSpotsAndFitBounds(idsToHighlight);
+            }
+          });
+        }
+      }
+
+      function navigateToTab(tabName) {
+        const target = VALID_TABS.has(tabName) ? tabName : "home";
+        const nextHash = `#${target}`;
+        if (window.location.hash !== nextHash) {
+          window.location.hash = nextHash;
+        } else {
+          activateTab(target);
+        }
+      }
+
+      navTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-tab") || "home";
+          navigateToTab(tab);
+        });
+      });
+
+      btnTryNow.addEventListener("click", () => {
+        navigateToTab("home");
+      });
+
+      window.addEventListener("hashchange", () => {
+        activateTab(getTabFromHash());
+      });
+
+      // --- Home Form & Results ---
       function updateCharCounter() {
         charCounter.textContent = `${queryInput.value.length} / 500`;
       }
 
-      // Example card interactions
       exampleCards.forEach((card) => {
         card.addEventListener("click", () => {
           const text = card.getAttribute("data-example") || "";
@@ -974,7 +1539,6 @@
         });
       });
 
-      // Toggle chips
       function bindToggleChip(chip) {
         chip.addEventListener("click", () => {
           const isPressed = chip.getAttribute("aria-pressed") === "true";
@@ -984,7 +1548,6 @@
       bindToggleChip(chipBus);
       bindToggleChip(chipEnglish);
 
-      // Markdown stripping for "Why it fits"
       function stripMarkdownToParagraphs(rawText) {
         if (typeof rawText !== "string") return [];
         const cleaned = rawText
@@ -1005,7 +1568,6 @@
           .filter(Boolean);
       }
 
-      // Determine Top Match: earliest mention in reply_text by name_en or name_ko, else spots[0]
       function pickTopMatchIndex(spots, replyText) {
         if (!Array.isArray(spots) || spots.length === 0) return -1;
         if (typeof replyText !== "string" || !replyText.trim()) return 0;
@@ -1083,26 +1645,33 @@
           card.appendChild(noteEl);
         }
 
-        const footer = document.createElement("div");
-        footer.className = "spot-footer";
-
-        const visitedEl = document.createElement("span");
-        visitedEl.className = "spot-visited";
-        visitedEl.textContent = spot.visited_at ? `Visited ${spot.visited_at}` : "";
-        footer.appendChild(visitedEl);
-
+        const formattedVisited = formatVisitedAt(spot.visited_at);
         const safeUrl = getSafeHttpUrl(spot.maps_url);
-        if (safeUrl) {
-          const link = document.createElement("a");
-          link.className = "maps-btn";
-          link.href = safeUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Open in Google Maps ↗";
-          footer.appendChild(link);
+
+        if (formattedVisited || safeUrl) {
+          const footer = document.createElement("div");
+          footer.className = "spot-footer";
+
+          if (formattedVisited) {
+            const visitedEl = document.createElement("span");
+            visitedEl.className = "spot-visited";
+            visitedEl.textContent = formattedVisited;
+            footer.appendChild(visitedEl);
+          }
+
+          if (safeUrl) {
+            const link = document.createElement("a");
+            link.className = "maps-btn";
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open in Google Maps ↗";
+            footer.appendChild(link);
+          }
+
+          card.appendChild(footer);
         }
 
-        card.appendChild(footer);
         return card;
       }
 
@@ -1271,6 +1840,189 @@
         }
       });
 
+      // --- Themes Tab Rendering ---
+      function buildDirectionsUrl(spotsWithCoords) {
+        if (!Array.isArray(spotsWithCoords) || spotsWithCoords.length === 0) return "";
+        if (spotsWithCoords.length === 1) {
+          return getSafeHttpUrl(spotsWithCoords[0].maps_url);
+        }
+        const origin = `${spotsWithCoords[0].lat},${spotsWithCoords[0].lng}`;
+        const destination = `${spotsWithCoords[spotsWithCoords.length - 1].lat},${spotsWithCoords[spotsWithCoords.length - 1].lng}`;
+        const middle = spotsWithCoords.slice(1, -1);
+        let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`;
+        if (middle.length > 0) {
+          const waypoints = middle.map((s) => `${s.lat},${s.lng}`).join("|");
+          url += `&waypoints=${waypoints}`;
+        }
+        url += "&travelmode=driving";
+        return url;
+      }
+
+      function renderThemesTab() {
+        themesGrid.replaceChildren();
+
+        const validThemes = THEMES.filter((theme) => {
+          if (!theme || typeof theme.title !== "string" || typeof theme.description !== "string") {
+            return false;
+          }
+          if (theme.title.trim().startsWith("<") || theme.description.trim().startsWith("<")) {
+            return false;
+          }
+          return true;
+        });
+
+        validThemes.forEach((theme) => {
+          const card = document.createElement("article");
+          card.className = "theme-card";
+
+          const titleEl = document.createElement("h2");
+          titleEl.textContent = theme.title;
+          card.appendChild(titleEl);
+
+          const descEl = document.createElement("p");
+          descEl.className = "theme-desc";
+          descEl.textContent = theme.description;
+          card.appendChild(descEl);
+
+          const matchedSpots = [];
+          const placeNames = Array.isArray(theme.places) ? theme.places : [];
+
+          placeNames.forEach((rawName) => {
+            if (typeof rawName !== "string") return;
+            const trimmed = rawName.trim();
+            if (!trimmed || trimmed.startsWith("<")) return;
+
+            const found = allLoadedSpots.find(
+              (spot) => spot && (spot.name_en === trimmed || spot.name_ko === trimmed)
+            );
+            if (found) {
+              matchedSpots.push(found);
+            } else {
+              console.warn(`[Themes] Spot not found in /api/spots: "${trimmed}"`);
+            }
+          });
+
+          const listEl = document.createElement("ol");
+          listEl.className = "theme-places-list";
+
+          matchedSpots.forEach((spot, idx) => {
+            const li = document.createElement("li");
+            li.className = "theme-place-item";
+
+            const numBadge = document.createElement("span");
+            numBadge.className = "theme-stop-num";
+            numBadge.textContent = String(idx + 1);
+            li.appendChild(numBadge);
+
+            const body = document.createElement("div");
+            body.className = "theme-place-body";
+
+            const nameEl = document.createElement("p");
+            nameEl.className = "theme-place-name";
+            const emoji = getCategoryEmoji(spot.category);
+            const nameEn = spot.name_en ? String(spot.name_en) : "";
+            const nameKo = spot.name_ko ? ` (${String(spot.name_ko)})` : "";
+            nameEl.textContent = `${emoji} ${nameEn}${nameKo}`;
+            body.appendChild(nameEl);
+
+            if (spot.curator_note) {
+              const noteEl = document.createElement("p");
+              noteEl.className = "theme-place-note";
+              noteEl.textContent = String(spot.curator_note);
+              body.appendChild(noteEl);
+            }
+
+            li.appendChild(body);
+            listEl.appendChild(li);
+          });
+
+          card.appendChild(listEl);
+
+          const actions = document.createElement("div");
+          actions.className = "theme-actions";
+
+          const mappableThemeSpots = matchedSpots.filter(isValidCoord);
+
+          const showOnMapBtn = document.createElement("button");
+          showOnMapBtn.type = "button";
+          showOnMapBtn.className = "secondary-btn";
+          showOnMapBtn.textContent = "Show on map";
+          showOnMapBtn.disabled = mappableThemeSpots.length === 0;
+          showOnMapBtn.addEventListener("click", () => {
+            const ids = mappableThemeSpots.map((s) => String(s.id));
+            if (getTabFromHash() === "home") {
+              highlightSpotsAndFitBounds(ids);
+            } else {
+              pendingMapHighlightIds = ids;
+              navigateToTab("home");
+            }
+          });
+          actions.appendChild(showOnMapBtn);
+
+          const routeUrl = buildDirectionsUrl(mappableThemeSpots);
+          if (routeUrl) {
+            const routeLink = document.createElement("a");
+            routeLink.className = "primary-btn";
+            routeLink.href = routeUrl;
+            routeLink.target = "_blank";
+            routeLink.rel = "noopener noreferrer";
+            routeLink.textContent = "Open route in Google Maps ↗";
+            actions.appendChild(routeLink);
+          }
+
+          card.appendChild(actions);
+          themesGrid.appendChild(card);
+        });
+      }
+
+      // --- Festivals Tab Rendering ---
+      function renderFestivalsTab() {
+        festivalsList.replaceChildren();
+        if (!Array.isArray(FESTIVALS) || FESTIVALS.length === 0) {
+          festivalsList.classList.add("hidden");
+          return;
+        }
+
+        FESTIVALS.forEach((item) => {
+          if (!item) return;
+          const card = document.createElement("article");
+          card.className = "festival-card";
+
+          const titleEl = document.createElement("h3");
+          titleEl.textContent = item.name ? String(item.name) : "Jeju Event";
+          card.appendChild(titleEl);
+
+          if (item.dates) {
+            const datesEl = document.createElement("p");
+            datesEl.className = "festival-meta";
+            datesEl.textContent = String(item.dates);
+            card.appendChild(datesEl);
+          }
+
+          if (item.place) {
+            const placeEl = document.createElement("p");
+            placeEl.className = "festival-meta";
+            placeEl.textContent = String(item.place);
+            card.appendChild(placeEl);
+          }
+
+          const safeUrl = getSafeHttpUrl(item.url);
+          if (safeUrl) {
+            const link = document.createElement("a");
+            link.className = "aux-link";
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Event details ↗";
+            card.appendChild(link);
+          }
+
+          festivalsList.appendChild(card);
+        });
+
+        festivalsList.classList.remove("hidden");
+      }
+
       // --- Leaflet Map ---
       function createPinIcon(category, isSelected) {
         const wrapper = document.createElement("div");
@@ -1325,21 +2077,34 @@
         return container;
       }
 
-      function setSelectedMarker(spotId) {
-        if (selectedSpotId && markersById.has(selectedSpotId)) {
-          const prevEntry = markersById.get(selectedSpotId);
-          prevEntry.marker.setIcon(createPinIcon(prevEntry.spot.category, false));
-          prevEntry.marker.setZIndexOffset(0);
-        }
+      function setSelectedMarkers(spotIds) {
+        selectedSpotIds.forEach((prevId) => {
+          if (markersById.has(prevId)) {
+            const prevEntry = markersById.get(prevId);
+            prevEntry.marker.setIcon(createPinIcon(prevEntry.spot.category, false));
+            prevEntry.marker.setZIndexOffset(0);
+          }
+        });
 
-        selectedSpotId = spotId;
+        selectedSpotIds = new Set();
+        const validIds = Array.isArray(spotIds)
+          ? spotIds.filter((id) => markersById.has(id))
+          : [];
 
-        if (spotId && markersById.has(spotId)) {
-          const nextEntry = markersById.get(spotId);
-          nextEntry.marker.setIcon(createPinIcon(nextEntry.spot.category, true));
-          nextEntry.marker.setZIndexOffset(1000);
-          currentSpotIndex = nextEntry.index;
-          mapStatus.textContent = `${nextEntry.index + 1} / ${mappableSpots.length} · ${nextEntry.spot.name_en || nextEntry.spot.id}`;
+        validIds.forEach((id) => {
+          const entry = markersById.get(id);
+          entry.marker.setIcon(createPinIcon(entry.spot.category, true));
+          entry.marker.setZIndexOffset(1000);
+          selectedSpotIds.add(id);
+        });
+
+        if (validIds.length === 1) {
+          const entry = markersById.get(validIds[0]);
+          currentSpotIndex = entry.index;
+          mapStatus.textContent = `${entry.index + 1} / ${mappableSpots.length} · ${entry.spot.name_en || entry.spot.id}`;
+        } else if (validIds.length > 1) {
+          currentSpotIndex = -1;
+          mapStatus.textContent = `Showing ${validIds.length} highlighted theme spots`;
         } else {
           currentSpotIndex = -1;
           mapStatus.textContent = `${mappableSpots.length} curated Jeju spots on map`;
@@ -1349,7 +2114,7 @@
       function focusSpotOnMapById(spotId) {
         if (!map || !markersById.has(spotId)) return;
         const entry = markersById.get(spotId);
-        setSelectedMarker(spotId);
+        setSelectedMarkers([spotId]);
 
         const latLng = [entry.spot.lat, entry.spot.lng];
         if (prefersReducedMotion()) {
@@ -1360,10 +2125,34 @@
         entry.marker.openPopup();
       }
 
+      function highlightSpotsAndFitBounds(spotIds) {
+        if (!map) return;
+        map.closePopup();
+        const validEntries = spotIds
+          .filter((id) => markersById.has(id))
+          .map((id) => markersById.get(id));
+
+        if (validEntries.length === 0) return;
+
+        setSelectedMarkers(validEntries.map((e) => String(e.spot.id)));
+
+        if (validEntries.length === 1) {
+          focusSpotOnMapById(String(validEntries[0].spot.id));
+          return;
+        }
+
+        const bounds = L.latLngBounds(validEntries.map((e) => [e.spot.lat, e.spot.lng]));
+        map.fitBounds(bounds, {
+          padding: [42, 42],
+          maxZoom: 13,
+          animate: !prefersReducedMotion()
+        });
+      }
+
       function resetJejuView() {
         if (!map || mappableSpots.length === 0) return;
         map.closePopup();
-        setSelectedMarker(null);
+        setSelectedMarkers([]);
         const bounds = L.latLngBounds(mappableSpots.map((s) => [s.lat, s.lng]));
         map.fitBounds(bounds, {
           padding: [36, 36],
@@ -1379,23 +2168,22 @@
         btnNextSpot.disabled = disabled;
       }
 
-      async function initMap() {
+      async function initMapAndData() {
         if (typeof L === "undefined") {
           mapStatus.textContent = "Map library could not be loaded.";
           updateMapButtonsState();
-          return;
+        } else {
+          map = L.map("jeju-map", {
+            center: [33.38, 126.55],
+            zoom: 10,
+            scrollWheelZoom: false
+          });
+
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 18,
+            attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors"
+          }).addTo(map);
         }
-
-        map = L.map("jeju-map", {
-          center: [33.38, 126.55],
-          zoom: 10,
-          scrollWheelZoom: false
-        });
-
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 18,
-          attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">OpenStreetMap</a> contributors"
-        }).addTo(map);
 
         try {
           const response = await fetch("/api/spots");
@@ -1403,36 +2191,39 @@
             throw new Error(`HTTP ${response.status}`);
           }
           const payload = await response.json();
-          const spots = Array.isArray(payload) ? payload : (Array.isArray(payload.spots) ? payload.spots : []);
+          allLoadedSpots = Array.isArray(payload) ? payload : (Array.isArray(payload.spots) ? payload.spots : []);
 
-          mappableSpots = spots.filter(
-            (s) => s && typeof s.lat === "number" && typeof s.lng === "number" && Number.isFinite(s.lat) && Number.isFinite(s.lng)
-          );
+          renderThemesTab();
 
-          mappableSpots.forEach((spot, index) => {
-            const spotId = String(spot.id || index);
-            const marker = L.marker([spot.lat, spot.lng], {
-              icon: createPinIcon(spot.category, false)
-            }).addTo(map);
+          if (map) {
+            mappableSpots = allLoadedSpots.filter(isValidCoord);
 
-            marker.bindPopup(createPopupElement(spot), { maxWidth: 260 });
-            marker.on("click", () => {
-              setSelectedMarker(spotId);
+            mappableSpots.forEach((spot, index) => {
+              const spotId = String(spot.id || index);
+              const marker = L.marker([spot.lat, spot.lng], {
+                icon: createPinIcon(spot.category, false)
+              }).addTo(map);
+
+              marker.bindPopup(createPopupElement(spot), { maxWidth: 260 });
+              marker.on("click", () => {
+                setSelectedMarkers([spotId]);
+              });
+
+              markersById.set(spotId, { marker, spot, index });
             });
 
-            markersById.set(spotId, { marker, spot, index });
-          });
+            updateMapButtonsState();
 
-          updateMapButtonsState();
-
-          if (mappableSpots.length > 0) {
-            resetJejuView();
-          } else {
-            mapStatus.textContent = "No spots with map coordinates available.";
+            if (mappableSpots.length > 0) {
+              resetJejuView();
+            } else {
+              mapStatus.textContent = "No spots with map coordinates available.";
+            }
           }
         } catch (_err) {
           mapStatus.textContent = "Unable to load curated spots for the map.";
           updateMapButtonsState();
+          renderThemesTab();
         }
       }
 
@@ -1453,7 +2244,9 @@
       });
 
       updateCharCounter();
-      initMap();
+      renderFestivalsTab();
+      activateTab(getTabFromHash());
+      initMapAndData();
     })();
   </script>
 </body>
