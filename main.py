@@ -30,6 +30,7 @@ SPOTS_PATH = BASE_DIR / "taste_matcher" / "jeju_spots.json"
 load_dotenv(dotenv_path=ENV_PATH)
 
 from taste_matcher.agent import root_agent
+from taste_matcher.maps_list import ListUnreadable, resolve_saved_list
 from taste_matcher.tools import build_maps_link
 from taste_matcher.web_scout import web_scout_agent
 
@@ -53,7 +54,7 @@ _daily_lock = threading.Lock()
 _daily_counter_date: str = ""
 _daily_counter: int = 0
 
-VALID_CATEGORIES: frozenset[str] = frozenset({"cafe", "restaurant", "walk", "all"})
+VALID_CATEGORIES: frozenset[str] = frozenset({"cafe", "restaurant", "walk", "food", "all"})
 VALID_MOODS: frozenset[str] = frozenset({"quiet", "cozy", "lively", "scenic"})
 VALID_PURPOSES: frozenset[str] = frozenset(
     {"work_study", "solo_dining", "walking", "chatting"}
@@ -387,6 +388,57 @@ async def recommend(payload: RecommendRequest):
             )
         agent_input = cleaned_query
 
+    imported_list: dict[str, Any] | None = None
+    single_candidate: str | None = None
+    trailing_note = ""
+
+    if payload.places is not None:
+        if len(cleaned_places) == 1:
+            single_candidate = cleaned_places[0]
+            trailing_note = cleaned_query
+    else:
+        single_candidate = cleaned_query
+
+    if single_candidate and (
+        single_candidate.startswith("http://") or single_candidate.startswith("https://")
+    ):
+        parts = single_candidate.split(None, 1)
+        url_token = parts[0]
+        extra_note = parts[1].strip() if len(parts) > 1 else ""
+        combined_note = " ".join(x for x in (extra_note, trailing_note) if x)
+        try:
+            list_result = await asyncio.to_thread(resolve_saved_list, url_token)
+        except ListUnreadable:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "I couldn't read this saved list. It may be private or unsupported. Please paste up to 3 place links or names instead.",
+                    "low_match": None,
+                    "spots": [],
+                    "needs_web": False,
+                    "elapsed_seconds": elapsed,
+                },
+            )
+        if list_result is not None:
+            imported_places = list_result.get("places") or []
+            imported_list = {
+                "title": list_result.get("title"),
+                "count": len(imported_places),
+                "total": list_result.get("total", len(imported_places)),
+                "names": imported_places,
+            }
+            if len(imported_places) == 1:
+                agent_input = imported_places[0]
+            else:
+                agent_input = "\n".join(
+                    f"Place {idx}: {place}"
+                    for idx, place in enumerate(imported_places, start=1)
+                )
+            if combined_note:
+                agent_input = f"{agent_input}\n{combined_note}"
+
     user_id = str(uuid.uuid4())
     session_id = str(uuid.uuid4())
     abort_signal = asyncio.Event()
@@ -548,6 +600,7 @@ async def recommend(payload: RecommendRequest):
         "profile": profile,
         "combined_profile": combined_profile,
         "place_profiles": place_profiles,
+        "imported_list": imported_list,
         "needs_web": needs_web,
         "elapsed_seconds": elapsed,
     }
@@ -630,7 +683,8 @@ async def web_picks(payload: WebPicksRequest):
 
     mood_str = ", ".join(moods_raw)
     purpose_str = ", ".join(purposes_raw)
-    prompt_text = f"Taste profile: mood={mood_str}; purpose={purpose_str}; category={cat_raw}. Find places in Jeju."
+    scout_category = "all" if cat_raw == "food" else cat_raw
+    prompt_text = f"Taste profile: mood={mood_str}; purpose={purpose_str}; category={scout_category}. Find places in Jeju."
 
     user_id = str(uuid.uuid4())
     session_id = str(uuid.uuid4())

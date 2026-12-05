@@ -423,6 +423,28 @@
       overflow-wrap: break-word;
     }
 
+    .combined-place-skipped {
+      font-size: 0.8rem;
+      color: var(--text-body);
+      opacity: 0.72;
+      font-style: italic;
+    }
+
+    .input-helper {
+      margin: -6px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-body);
+      opacity: 0.88;
+    }
+
+    .imported-list-notice {
+      margin: 0;
+      padding: 0 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-body);
+    }
+
     .search-controls {
       display: flex;
       flex-wrap: wrap;
@@ -1372,6 +1394,7 @@
             <div id="add-place-row" class="add-place-row">
               <button type="button" id="btn-add-place" class="add-place-btn">+ Add another place (up to 3)</button>
             </div>
+            <p class="input-helper">Saved list share links are supported (experimental, public lists only)</p>
 
             <div class="search-controls">
               <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
@@ -1408,6 +1431,8 @@
           <div id="empty-card" class="empty-card hidden">
             No spot matches these filters. Try turning one off.
           </div>
+
+          <p id="imported-list-notice" class="imported-list-notice hidden"></p>
 
           <section id="combined-taste-card" class="neu-card combined-taste-card hidden" aria-label="Your combined taste">
             <h2>Your combined taste</h2>
@@ -1622,6 +1647,7 @@
       const errorCard = document.getElementById("error-card");
       const lowMatchBanner = document.getElementById("low-match-banner");
       const emptyCard = document.getElementById("empty-card");
+      const importedListNotice = document.getElementById("imported-list-notice");
       const combinedTasteCard = document.getElementById("combined-taste-card");
       const combinedTagsRow = document.getElementById("combined-tags-row");
       const combinedPlacesList = document.getElementById("combined-places-list");
@@ -2062,6 +2088,8 @@
         beyondSourcesList.replaceChildren();
         beyondSourcesContainer.classList.add("hidden");
         emptyCard.classList.add("hidden");
+        importedListNotice.classList.add("hidden");
+        importedListNotice.textContent = "";
         combinedTasteCard.classList.add("hidden");
         combinedTagsRow.replaceChildren();
         combinedPlacesList.replaceChildren();
@@ -2345,20 +2373,27 @@
           nameSpan.textContent = place.name ? String(place.name) : "Place";
           row.appendChild(nameSpan);
 
-          const pMoods = Array.isArray(place.mood_tags) ? place.mood_tags : [];
-          const pPurposes = Array.isArray(place.purpose_tags) ? place.purpose_tags : [];
-          pMoods.forEach((tag) => {
-            const chip = document.createElement("span");
-            chip.className = "tag-chip mood";
-            chip.textContent = formatTagLabel(tag);
-            row.appendChild(chip);
-          });
-          pPurposes.forEach((tag) => {
-            const chip = document.createElement("span");
-            chip.className = "tag-chip purpose";
-            chip.textContent = formatTagLabel(tag);
-            row.appendChild(chip);
-          });
+          if (place.skipped === true) {
+            const skipSpan = document.createElement("span");
+            skipSpan.className = "combined-place-skipped";
+            skipSpan.textContent = "skipped (not a leisure place)";
+            row.appendChild(skipSpan);
+          } else {
+            const pMoods = Array.isArray(place.mood_tags) ? place.mood_tags : [];
+            const pPurposes = Array.isArray(place.purpose_tags) ? place.purpose_tags : [];
+            pMoods.forEach((tag) => {
+              const chip = document.createElement("span");
+              chip.className = "tag-chip mood";
+              chip.textContent = formatTagLabel(tag);
+              row.appendChild(chip);
+            });
+            pPurposes.forEach((tag) => {
+              const chip = document.createElement("span");
+              chip.className = "tag-chip purpose";
+              chip.textContent = formatTagLabel(tag);
+              row.appendChild(chip);
+            });
+          }
 
           combinedPlacesList.appendChild(row);
         });
@@ -2373,6 +2408,25 @@
         const replyText = typeof data.reply_text === "string" ? data.reply_text : "";
         const spots = Array.isArray(data.spots) ? data.spots : [];
         currentTasteProfile = getValidProfile(data.combined_profile || data.profile);
+
+        if (
+          data.imported_list &&
+          typeof data.imported_list.count === "number" &&
+          data.imported_list.count > 0
+        ) {
+          const count = data.imported_list.count;
+          const total = typeof data.imported_list.total === "number" ? data.imported_list.total : count;
+          const listTitle = typeof data.imported_list.title === "string"
+            ? data.imported_list.title.trim()
+            : "";
+          const countPhrase = total > count
+            ? `Imported ${count} of ${total} places`
+            : `Imported ${count} places`;
+          importedListNotice.textContent = listTitle
+            ? `${countPhrase} from your saved list "${listTitle}" (experimental)`
+            : `${countPhrase} from your saved list (experimental)`;
+          importedListNotice.classList.remove("hidden");
+        }
 
         renderCombinedTaste(data.combined_profile, data.place_profiles);
 

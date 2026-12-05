@@ -143,18 +143,18 @@ def parse_place_input(user_input: str) -> dict[str, Any]:
 
 
 def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
-    """Combines taste profiles from up to 3 places into a single taste profile.
+    """Combines taste profiles from up to 5 places into a single taste profile.
 
     Validates each place's category, mood_tags, and purpose_tags against the
     fixed vocabulary and discards any values outside it. Counts how many
     places include each tag, prioritizing tags that appear in 2 or more places
     (or falling back to the most frequent tags if none appear in 2+ places),
     selecting up to 2 mood_tags and up to 2 purpose_tags with ties broken by
-    input order. Sets combined category to the shared category if all places
-    have the same valid category, otherwise "all".
+    input order. Sets combined category by majority vote across non-empty valid
+    categories, otherwise "all".
 
     Args:
-        places: List of up to 3 place dictionaries, each with keys:
+        places: List of up to 5 place dictionaries, each with keys:
             - name (str): Place name.
             - category (str): One of "cafe", "restaurant", "walk".
             - mood_tags (list[str]): Subset of ["quiet", "cozy", "lively", "scenic"].
@@ -163,7 +163,7 @@ def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
     Returns:
         A dictionary with keys "combined" and "places".
     """
-    raw_places = places[:3] if isinstance(places, list) else []
+    raw_places = places[:5] if isinstance(places, list) else []
     normalized_places: list[dict[str, Any]] = []
 
     mood_counts: dict[str, int] = {}
@@ -182,8 +182,6 @@ def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
         raw_cat = item.get("category")
         cat_clean = str(raw_cat).strip().lower() if raw_cat is not None else ""
         category = cat_clean if cat_clean in VALID_CATEGORIES else ""
-        valid_place_categories.append(category)
-
         # Deduplicate tags within a single place while preserving input order
         raw_moods = item.get("mood_tags")
         place_moods: list[str] = []
@@ -205,17 +203,20 @@ def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
                 if tag in VALID_PURPOSE_TAGS and tag not in place_purposes:
                     place_purposes.append(tag)
 
-        for tag in place_moods:
-            if tag not in mood_counts:
-                mood_order.append(tag)
-                mood_counts[tag] = 0
-            mood_counts[tag] += 1
+        is_skipped = (len(place_moods) == 0 and len(place_purposes) == 0)
+        if not is_skipped:
+            valid_place_categories.append(category)
+            for tag in place_moods:
+                if tag not in mood_counts:
+                    mood_order.append(tag)
+                    mood_counts[tag] = 0
+                mood_counts[tag] += 1
 
-        for tag in place_purposes:
-            if tag not in purpose_counts:
-                purpose_order.append(tag)
-                purpose_counts[tag] = 0
-            purpose_counts[tag] += 1
+            for tag in place_purposes:
+                if tag not in purpose_counts:
+                    purpose_order.append(tag)
+                    purpose_counts[tag] = 0
+                purpose_counts[tag] += 1
 
         normalized_places.append(
             {
@@ -223,6 +224,7 @@ def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
                 "category": category,
                 "mood_tags": place_moods,
                 "purpose_tags": place_purposes,
+                "skipped": is_skipped,
             }
         )
 
@@ -234,19 +236,23 @@ def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
     combined_moods = _select_top_tags(mood_counts, mood_order)
     combined_purposes = _select_top_tags(purpose_counts, purpose_order)
 
-    # Majority vote for category (exclude empty categories)
+    # Food group rule: if all non-empty categories are cafe/restaurant -> "food";
+    # otherwise fall back to majority vote.
     non_empty_categories = [c for c in valid_place_categories if c in VALID_CATEGORIES]
     total_non_empty = len(non_empty_categories)
     combined_category = "all"
     if total_non_empty > 0:
-        cat_counts: dict[str, int] = {}
-        for c in non_empty_categories:
-            cat_counts[c] = cat_counts.get(c, 0) + 1
-        majority_threshold = (total_non_empty // 2) + 1
-        for c, count in cat_counts.items():
-            if count >= majority_threshold:
-                combined_category = c
-                break
+        if all(c in {"cafe", "restaurant"} for c in non_empty_categories):
+            combined_category = "food"
+        else:
+            cat_counts: dict[str, int] = {}
+            for c in non_empty_categories:
+                cat_counts[c] = cat_counts.get(c, 0) + 1
+            majority_threshold = (total_non_empty // 2) + 1
+            for c, count in cat_counts.items():
+                if count >= majority_threshold:
+                    combined_category = c
+                    break
 
     return {
         "combined": {
@@ -273,7 +279,7 @@ def search_jeju_spots(
     tag match count among candidates is less than 2, low_match is set to true.
 
     Args:
-        category: The spot category ("cafe", "restaurant", "walk", or "all").
+        category: The spot category ("cafe", "restaurant", "walk", "food", or "all").
         mood_tags: Requested mood tags (e.g. ["quiet", "cozy"]).
         purpose_tags: Requested purpose tags (e.g. ["work_study", "chatting"]).
         access_filters: Mandatory access tags (e.g. ["bus_accessible"]).
@@ -300,7 +306,10 @@ def search_jeju_spots(
     for spot in spots:
         # 1. Category filter
         spot_category = str(spot.get("category", "")).strip().lower()
-        if clean_category and clean_category != "all" and spot_category != clean_category:
+        if clean_category == "food":
+            if spot_category not in {"cafe", "restaurant"}:
+                continue
+        elif clean_category and clean_category != "all" and spot_category != clean_category:
             continue
 
         # 2. Mandatory access filter (access_tags can be empty list)
@@ -323,9 +332,18 @@ def search_jeju_spots(
         spot_copy["matched_tags"] = matched_tags
         filtered_candidates.append(spot_copy)
 
-    # Sort candidates by match_count DESC, then curator_rating DESC
+    # Sort candidates by match_count DESC, exact category match DESC, then curator_rating DESC
     filtered_candidates.sort(
-        key=lambda s: (s["match_count"], s.get("curator_rating", 0.0)),
+        key=lambda s: (
+            s["match_count"],
+            1
+            if (
+                clean_category in VALID_CATEGORIES
+                and str(s.get("category", "")).strip().lower() == clean_category
+            )
+            else 0,
+            s.get("curator_rating", 0.0),
+        ),
         reverse=True,
     )
 
