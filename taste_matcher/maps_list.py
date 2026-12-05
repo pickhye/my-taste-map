@@ -81,7 +81,7 @@ def _find_entitylist_url(body: str, base_url: str) -> str | None:
     return None
 
 
-def _parse_entitylist_places(raw_text: str) -> tuple[str | None, list[str], int]:
+def _parse_entitylist_places(raw_text: str) -> tuple[str | None, list[dict[str, str]], int]:
     """Parses Google Maps entitylist/getlist XSSI-prefixed JSON response."""
     cleaned = raw_text.lstrip()
     if cleaned.startswith(")]}'"):
@@ -93,7 +93,7 @@ def _parse_entitylist_places(raw_text: str) -> tuple[str | None, list[str], int]
         raise ListUnreadable("Failed to parse saved list JSON.") from exc
 
     list_title: str | None = None
-    places: list[str] = []
+    places: list[dict[str, str]] = []
 
     if isinstance(data, list) and data and isinstance(data[0], list):
         root = data[0]
@@ -102,15 +102,30 @@ def _parse_entitylist_places(raw_text: str) -> tuple[str | None, list[str], int]
 
         for elem in root:
             if isinstance(elem, list) and elem and all(isinstance(x, list) for x in elem[:3]):
-                extracted: list[str] = []
+                extracted: list[dict[str, str]] = []
+                seen_names: set[str] = set()
                 for entry in elem:
                     if not isinstance(entry, list):
                         continue
                     if len(entry) > 2 and isinstance(entry[2], str) and entry[2].strip():
                         if len(entry) > 1 and isinstance(entry[1], list):
                             name = entry[2].strip()
-                            if name not in extracted:
-                                extracted.append(name)
+                            if name not in seen_names:
+                                seen_names.add(name)
+                                details_parts: list[str] = []
+                                meta = entry[1]
+                                if len(meta) > 4 and isinstance(meta[4], str) and meta[4].strip():
+                                    details_parts.append(meta[4].strip())
+                                if len(meta) > 2 and isinstance(meta[2], str) and meta[2].strip():
+                                    clean_addr = " ".join(meta[2].split())
+                                    if clean_addr:
+                                        details_parts.append(clean_addr)
+                                if len(entry) > 3 and isinstance(entry[3], str) and entry[3].strip():
+                                    clean_note = " ".join(entry[3].split())
+                                    if clean_note:
+                                        details_parts.append(clean_note)
+                                details_str = ", ".join(details_parts)[:200]
+                                extracted.append({"name": name, "details": details_str})
                 if extracted:
                     places = extracted
                     break
@@ -119,10 +134,10 @@ def _parse_entitylist_places(raw_text: str) -> tuple[str | None, list[str], int]
 
 
 def resolve_saved_list(url: str) -> dict[str, Any] | None:
-    """Resolves a publicly shared Google Maps saved list URL into place names.
+    """Resolves a publicly shared Google Maps saved list URL into place names and details.
 
     Returns:
-        - {"title": str | None, "places": list[str], "total": int} (up to 5 places) if the URL
+        - {"title": str | None, "places": list[dict[str, str]], "total": int} (up to 5 places) if the URL
           is a readable saved list.
         - None if the URL is not an allowed Google Maps link or points to a
           single place (/maps/place/ or /maps/search/).

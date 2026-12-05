@@ -2376,7 +2376,7 @@
           if (place.skipped === true) {
             const skipSpan = document.createElement("span");
             skipSpan.className = "combined-place-skipped";
-            skipSpan.textContent = "skipped (not a leisure place)";
+            skipSpan.textContent = "skipped (couldn't classify)";
             row.appendChild(skipSpan);
           } else {
             const pMoods = Array.isArray(place.mood_tags) ? place.mood_tags : [];

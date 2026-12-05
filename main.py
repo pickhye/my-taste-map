@@ -422,20 +422,43 @@ async def recommend(payload: RecommendRequest):
                 },
             )
         if list_result is not None:
-            imported_places = list_result.get("places") or []
+            raw_places = list_result.get("places") or []
+            imported_names: list[str] = []
+            formatted_place_lines: list[str] = []
+
+            for idx, p in enumerate(raw_places, start=1):
+                if isinstance(p, dict):
+                    name = str(p.get("name") or "").strip()
+                    details = str(p.get("details") or "").strip()
+                else:
+                    name = str(p).strip()
+                    details = ""
+
+                if name:
+                    imported_names.append(name)
+                    if details:
+                        formatted_place_lines.append(f"Place {idx}: {name} ({details})")
+                    else:
+                        formatted_place_lines.append(f"Place {idx}: {name}")
+
             imported_list = {
                 "title": list_result.get("title"),
-                "count": len(imported_places),
-                "total": list_result.get("total", len(imported_places)),
-                "names": imported_places,
+                "count": len(imported_names),
+                "total": list_result.get("total", len(imported_names)),
+                "names": imported_names,
             }
-            if len(imported_places) == 1:
-                agent_input = imported_places[0]
+
+            if len(formatted_place_lines) == 1:
+                single_p = raw_places[0]
+                if isinstance(single_p, dict):
+                    s_name = str(single_p.get("name") or "").strip()
+                    s_details = str(single_p.get("details") or "").strip()
+                    agent_input = f"{s_name} ({s_details})" if s_details else s_name
+                else:
+                    agent_input = str(single_p).strip()
             else:
-                agent_input = "\n".join(
-                    f"Place {idx}: {place}"
-                    for idx, place in enumerate(imported_places, start=1)
-                )
+                agent_input = "\n".join(formatted_place_lines)
+
             if combined_note:
                 agent_input = f"{agent_input}\n{combined_note}"
 
