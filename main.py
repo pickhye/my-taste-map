@@ -208,6 +208,7 @@ app = FastAPI(title="My Taste Map", lifespan=lifespan)
 
 class RecommendRequest(BaseModel):
     query: str = ""
+    places: list[str] | None = None
 
 
 class WebPicksProfile(BaseModel):
@@ -259,31 +260,132 @@ async def recommend(payload: RecommendRequest):
     raw_query = payload.query if payload.query is not None else ""
     cleaned_query = raw_query.strip()
 
-    if not cleaned_query:
-        elapsed = round(time.perf_counter() - started_at, 2)
-        return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            content={
-                "status": "error",
-                "reply_text": "Please enter a place name, Google Maps link, or a short description.",
-                "low_match": None,
-                "spots": [],
-                "elapsed_seconds": elapsed,
-            },
-        )
+    if payload.places is not None:
+        cleaned_places = [p.strip() for p in payload.places if isinstance(p, str) and p.strip()]
+        if not cleaned_places:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "Please enter at least one place name, Google Maps link, or a short description.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
+        if len(cleaned_places) > 3:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "You can enter up to 3 places at a time.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
+        for p in cleaned_places:
+            is_url = p.startswith("http://") or p.startswith("https://")
+            if is_url and len(p) > 600:
+                elapsed = round(time.perf_counter() - started_at, 2)
+                return JSONResponse(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    content={
+                        "status": "error",
+                        "reply_text": "Links must be within 600 characters.",
+                        "low_match": None,
+                        "spots": [],
+                        "elapsed_seconds": elapsed,
+                    },
+                )
+            elif not is_url and len(p) > 200:
+                elapsed = round(time.perf_counter() - started_at, 2)
+                return JSONResponse(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    content={
+                        "status": "error",
+                        "reply_text": "Descriptions must be within 200 characters.",
+                        "low_match": None,
+                        "spots": [],
+                        "elapsed_seconds": elapsed,
+                    },
+                )
+        total_len = sum(len(p) for p in cleaned_places) + len(cleaned_query)
+        if total_len > 1200:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "Total input must be within 1200 characters.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
+        if len(cleaned_places) == 1:
+            agent_input = cleaned_places[0]
+        else:
+            agent_input = "\n".join(
+                f"Place {idx}: {place}" for idx, place in enumerate(cleaned_places, start=1)
+            )
+        if cleaned_query:
+            agent_input = f"{agent_input}\n{cleaned_query}"
+    else:
+        if not cleaned_query:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "Please enter a place name, Google Maps link, or a short description.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
 
-    if len(cleaned_query) > 500:
-        elapsed = round(time.perf_counter() - started_at, 2)
-        return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            content={
-                "status": "error",
-                "reply_text": "Your input is too long. Please keep it within 500 characters.",
-                "low_match": None,
-                "spots": [],
-                "elapsed_seconds": elapsed,
-            },
-        )
+        is_url = cleaned_query.startswith("http://") or cleaned_query.startswith("https://")
+        if is_url and len(cleaned_query) > 600:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "Links must be within 600 characters.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
+        elif not is_url and len(cleaned_query) > 200:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "Descriptions must be within 200 characters.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
+
+        if len(cleaned_query) > 1200:
+            elapsed = round(time.perf_counter() - started_at, 2)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "status": "error",
+                    "reply_text": "Total input must be within 1200 characters.",
+                    "low_match": None,
+                    "spots": [],
+                    "elapsed_seconds": elapsed,
+                },
+            )
+        agent_input = cleaned_query
 
     user_id = str(uuid.uuid4())
     session_id = str(uuid.uuid4())
@@ -297,13 +399,14 @@ async def recommend(payload: RecommendRequest):
 
     last_search_result: dict[str, Any] | None = None
     last_search_args: dict[str, Any] | None = None
+    last_combine_result: dict[str, Any] | None = None
     reply_text_parts: list[str] = []
 
     async def _execute_agent():
-        nonlocal last_search_result, last_search_args
+        nonlocal last_search_result, last_search_args, last_combine_result
         new_message = types.Content(
             role="user",
-            parts=[types.Part.from_text(text=cleaned_query)],
+            parts=[types.Part.from_text(text=agent_input)],
         )
 
         async with aclosing(
@@ -327,10 +430,12 @@ async def recommend(payload: RecommendRequest):
                             "purpose_tags": [str(p) for p in (fc.args.get("purpose_tags") or [])],
                         }
 
-                # Collect function tool responses (if search_jeju_spots was called)
+                # Collect function tool responses
                 for fr in event.get_function_responses():
                     if fr.name == "search_jeju_spots" and isinstance(fr.response, dict):
                         last_search_result = fr.response
+                    elif fr.name == "combine_taste_profiles" and isinstance(fr.response, dict):
+                        last_combine_result = fr.response
 
                 # Collect final reply text
                 if event.is_final_response() and event.content and event.content.parts:
@@ -342,7 +447,7 @@ async def recommend(payload: RecommendRequest):
                             reply_text_parts.append(part.text)
 
     try:
-        await asyncio.wait_for(_execute_agent(), timeout=40.0)
+        await asyncio.wait_for(_execute_agent(), timeout=45.0)
     except asyncio.TimeoutError:
         abort_signal.set()
         elapsed = round(time.perf_counter() - started_at, 2)
@@ -350,7 +455,7 @@ async def recommend(payload: RecommendRequest):
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             content={
                 "status": "error",
-                "reply_text": "The request timed out after 40 seconds. Please try again.",
+                "reply_text": "The request timed out after 45 seconds. Please try again.",
                 "low_match": None,
                 "spots": [],
                 "elapsed_seconds": elapsed,
@@ -416,7 +521,18 @@ async def recommend(payload: RecommendRequest):
                 }
             )
 
-    profile = last_search_args if last_search_args is not None else None
+    combined_profile = (
+        last_combine_result.get("combined")
+        if isinstance(last_combine_result, dict)
+        else None
+    )
+    place_profiles = (
+        last_combine_result.get("places")
+        if isinstance(last_combine_result, dict)
+        else None
+    )
+
+    profile = combined_profile if combined_profile is not None else last_search_args
     force_web = os.getenv("FORCE_WEB_FALLBACK") == "1"
     if profile is not None:
         needs_web = True if force_web else (low_match is True)
@@ -430,6 +546,8 @@ async def recommend(payload: RecommendRequest):
         "low_match": low_match,
         "spots": spots_list,
         "profile": profile,
+        "combined_profile": combined_profile,
+        "place_profiles": place_profiles,
         "needs_web": needs_web,
         "elapsed_seconds": elapsed,
     }

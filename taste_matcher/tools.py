@@ -1,9 +1,10 @@
 """Tools for the My Taste Map agent.
 
-This module provides three tools:
+This module provides four tools:
 1. parse_place_input: Extracts place names from plain text or Google Maps URLs.
-2. search_jeju_spots: Searches curated Jeju spots matching category and tags.
-3. build_maps_link: Builds a Google Maps search link without using an API key.
+2. combine_taste_profiles: Combines taste tags from multiple places into one profile.
+3. search_jeju_spots: Searches curated Jeju spots matching category and tags.
+4. build_maps_link: Builds a Google Maps search link without using an API key.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import httpx
 
 DATA_PATH = Path(__file__).resolve().parent / "jeju_spots.json"
 
+VALID_CATEGORIES: frozenset[str] = frozenset({"cafe", "restaurant", "walk"})
 VALID_MOOD_TAGS: frozenset[str] = frozenset({"quiet", "cozy", "lively", "scenic"})
 VALID_PURPOSE_TAGS: frozenset[str] = frozenset(
     {"work_study", "solo_dining", "walking", "chatting"}
@@ -137,6 +139,122 @@ def parse_place_input(user_input: str) -> dict[str, Any]:
         "status": "ok",
         "place_name": place_name,
         "source": "google_maps_link",
+    }
+
+
+def combine_taste_profiles(places: list[dict[str, Any]]) -> dict[str, Any]:
+    """Combines taste profiles from up to 3 places into a single taste profile.
+
+    Validates each place's category, mood_tags, and purpose_tags against the
+    fixed vocabulary and discards any values outside it. Counts how many
+    places include each tag, prioritizing tags that appear in 2 or more places
+    (or falling back to the most frequent tags if none appear in 2+ places),
+    selecting up to 2 mood_tags and up to 2 purpose_tags with ties broken by
+    input order. Sets combined category to the shared category if all places
+    have the same valid category, otherwise "all".
+
+    Args:
+        places: List of up to 3 place dictionaries, each with keys:
+            - name (str): Place name.
+            - category (str): One of "cafe", "restaurant", "walk".
+            - mood_tags (list[str]): Subset of ["quiet", "cozy", "lively", "scenic"].
+            - purpose_tags (list[str]): Subset of ["work_study", "solo_dining", "walking", "chatting"].
+
+    Returns:
+        A dictionary with keys "combined" and "places".
+    """
+    raw_places = places[:3] if isinstance(places, list) else []
+    normalized_places: list[dict[str, Any]] = []
+
+    mood_counts: dict[str, int] = {}
+    mood_order: list[str] = []
+    purpose_counts: dict[str, int] = {}
+    purpose_order: list[str] = []
+    valid_place_categories: list[str] = []
+
+    for item in raw_places:
+        if not isinstance(item, dict):
+            continue
+
+        raw_name = item.get("name")
+        name = str(raw_name).strip() if raw_name is not None else ""
+
+        raw_cat = item.get("category")
+        cat_clean = str(raw_cat).strip().lower() if raw_cat is not None else ""
+        category = cat_clean if cat_clean in VALID_CATEGORIES else ""
+        valid_place_categories.append(category)
+
+        # Deduplicate tags within a single place while preserving input order
+        raw_moods = item.get("mood_tags")
+        place_moods: list[str] = []
+        if isinstance(raw_moods, list):
+            for m in raw_moods:
+                if not isinstance(m, str):
+                    continue
+                tag = m.strip().lower()
+                if tag in VALID_MOOD_TAGS and tag not in place_moods:
+                    place_moods.append(tag)
+
+        raw_purposes = item.get("purpose_tags")
+        place_purposes: list[str] = []
+        if isinstance(raw_purposes, list):
+            for p in raw_purposes:
+                if not isinstance(p, str):
+                    continue
+                tag = p.strip().lower()
+                if tag in VALID_PURPOSE_TAGS and tag not in place_purposes:
+                    place_purposes.append(tag)
+
+        for tag in place_moods:
+            if tag not in mood_counts:
+                mood_order.append(tag)
+                mood_counts[tag] = 0
+            mood_counts[tag] += 1
+
+        for tag in place_purposes:
+            if tag not in purpose_counts:
+                purpose_order.append(tag)
+                purpose_counts[tag] = 0
+            purpose_counts[tag] += 1
+
+        normalized_places.append(
+            {
+                "name": name,
+                "category": category,
+                "mood_tags": place_moods,
+                "purpose_tags": place_purposes,
+            }
+        )
+
+    def _select_top_tags(counts: dict[str, int], order: list[str]) -> list[str]:
+        repeated = [t for t in order if counts[t] >= 2]
+        candidates = repeated if repeated else order
+        return sorted(candidates, key=lambda t: (-counts[t], order.index(t)))[:2]
+
+    combined_moods = _select_top_tags(mood_counts, mood_order)
+    combined_purposes = _select_top_tags(purpose_counts, purpose_order)
+
+    # Majority vote for category (exclude empty categories)
+    non_empty_categories = [c for c in valid_place_categories if c in VALID_CATEGORIES]
+    total_non_empty = len(non_empty_categories)
+    combined_category = "all"
+    if total_non_empty > 0:
+        cat_counts: dict[str, int] = {}
+        for c in non_empty_categories:
+            cat_counts[c] = cat_counts.get(c, 0) + 1
+        majority_threshold = (total_non_empty // 2) + 1
+        for c, count in cat_counts.items():
+            if count >= majority_threshold:
+                combined_category = c
+                break
+
+    return {
+        "combined": {
+            "category": combined_category,
+            "mood_tags": combined_moods,
+            "purpose_tags": combined_purposes,
+        },
+        "places": normalized_places,
     }
 
 

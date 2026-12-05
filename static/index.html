@@ -287,6 +287,142 @@
       opacity: 0.85;
     }
 
+    .extra-places-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .extra-places-container:empty {
+      display: none;
+    }
+
+    .extra-place-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .neu-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 16px;
+      background-color: var(--bg);
+      box-shadow: var(--neu-inset-sm);
+      color: var(--text-title);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .neu-input::placeholder {
+      color: var(--text-body);
+      opacity: 0.85;
+    }
+
+    .neu-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .remove-place-btn {
+      flex-shrink: 0;
+      appearance: none;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised-sm);
+      color: var(--text-body);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .remove-place-btn:hover:not(:disabled) {
+      color: var(--error-text);
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .remove-place-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .add-place-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .add-place-btn {
+      appearance: none;
+      border: none;
+      background-color: var(--bg);
+      border-radius: 999px;
+      box-shadow: var(--neu-raised-sm);
+      color: var(--primary);
+      padding: 8px 15px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: box-shadow 0.16s ease;
+    }
+
+    .add-place-btn:hover:not(:disabled) {
+      box-shadow: var(--neu-inset-sm);
+    }
+
+    .add-place-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .combined-taste-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 22px;
+    }
+
+    .combined-taste-card h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+
+    .combined-places-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(200, 204, 212, 0.7);
+    }
+
+    .combined-place-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .combined-place-name {
+      font-weight: 600;
+      color: var(--text-title);
+      overflow-wrap: break-word;
+    }
+
     .search-controls {
       display: flex;
       flex-wrap: wrap;
@@ -529,7 +665,7 @@
     }
 
     .spot-badge.web-badge {
-      background-color: #5B21B6;
+      background-color: #C2570C;
       color: #FFFFFF;
       font-size: 0.74rem;
       font-weight: 700;
@@ -537,7 +673,7 @@
     }
 
     .spot-card.web-card {
-      border: 1.5px solid #C4B5FD;
+      border: 1.5px solid #D97736;
       box-shadow: var(--neu-raised);
     }
 
@@ -1222,14 +1358,20 @@
           <form id="recommend-form" class="search-form" novalidate>
             <label class="input-label" for="query-input">
               <span>Describe a place you love or paste a Google Maps link</span>
-              <span id="char-counter" class="char-counter">0 / 500</span>
+              <span id="char-counter" class="char-counter">0 / 1200</span>
             </label>
             <textarea
               id="query-input"
               class="neu-textarea"
-              maxlength="500"
+              maxlength="1200"
               placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
             ></textarea>
+
+            <div id="extra-places-container" class="extra-places-container"></div>
+
+            <div id="add-place-row" class="add-place-row">
+              <button type="button" id="btn-add-place" class="add-place-btn">+ Add another place (up to 3)</button>
+            </div>
 
             <div class="search-controls">
               <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
@@ -1266,6 +1408,12 @@
           <div id="empty-card" class="empty-card hidden">
             No spot matches these filters. Try turning one off.
           </div>
+
+          <section id="combined-taste-card" class="neu-card combined-taste-card hidden" aria-label="Your combined taste">
+            <h2>Your combined taste</h2>
+            <div id="combined-tags-row" class="tag-row"></div>
+            <div id="combined-places-list" class="combined-places-list"></div>
+          </section>
 
           <div id="top-match-container" class="hidden"></div>
 
@@ -1425,7 +1573,7 @@
         "Matching curated Jeju spots…",
         "Building your map…"
       ];
-      const CLIENT_TIMEOUT_MS = 45000;
+      const CLIENT_TIMEOUT_MS = 50000;
       const LOADING_STEP_MS = 5000;
 
       const VALID_TABS = new Set(["home", "news", "themes", "festivals"]);
@@ -1460,6 +1608,8 @@
       // Home DOM elements
       const form = document.getElementById("recommend-form");
       const queryInput = document.getElementById("query-input");
+      const extraPlacesContainer = document.getElementById("extra-places-container");
+      const btnAddPlace = document.getElementById("btn-add-place");
       const charCounter = document.getElementById("char-counter");
       const submitBtn = document.getElementById("submit-btn");
       const chipBus = document.getElementById("chip-bus");
@@ -1472,6 +1622,9 @@
       const errorCard = document.getElementById("error-card");
       const lowMatchBanner = document.getElementById("low-match-banner");
       const emptyCard = document.getElementById("empty-card");
+      const combinedTasteCard = document.getElementById("combined-taste-card");
+      const combinedTagsRow = document.getElementById("combined-tags-row");
+      const combinedPlacesList = document.getElementById("combined-places-list");
       const topMatchContainer = document.getElementById("top-match-container");
       const alsoSection = document.getElementById("also-section");
       const alsoGrid = document.getElementById("also-grid");
@@ -1632,9 +1785,69 @@
       });
 
       // --- Home Form & Results ---
-      function updateCharCounter() {
-        charCounter.textContent = `${queryInput.value.length} / 500`;
+      function getExtraPlaceInputs() {
+        return Array.from(extraPlacesContainer.querySelectorAll(".extra-place-input"));
       }
+
+      function updateCharCounter() {
+        const extraLen = getExtraPlaceInputs().reduce((sum, input) => sum + input.value.length, 0);
+        const total = queryInput.value.length + extraLen;
+        charCounter.textContent = `${total} / 1200`;
+      }
+
+      function refreshExtraPlaceRows() {
+        const rows = Array.from(extraPlacesContainer.querySelectorAll(".extra-place-row"));
+        rows.forEach((row, idx) => {
+          const placeNum = idx + 2;
+          const input = row.querySelector(".extra-place-input");
+          const removeBtn = row.querySelector(".remove-place-btn");
+          if (input) {
+            input.placeholder = `Place ${placeNum}: name, description, or Google Maps link`;
+            input.setAttribute("aria-label", `Place ${placeNum}`);
+          }
+          if (removeBtn) {
+            removeBtn.setAttribute("aria-label", `Remove place ${placeNum}`);
+          }
+        });
+        if (rows.length >= 2) {
+          btnAddPlace.classList.add("hidden");
+        } else {
+          btnAddPlace.classList.remove("hidden");
+        }
+        updateCharCounter();
+      }
+
+      function addExtraPlaceRow() {
+        const currentExtra = getExtraPlaceInputs().length;
+        if (currentExtra >= 2 || isSubmitting) return;
+
+        const row = document.createElement("div");
+        row.className = "extra-place-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "neu-input extra-place-input";
+        input.maxLength = 600;
+        input.addEventListener("input", updateCharCounter);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-place-btn";
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", () => {
+          if (isSubmitting) return;
+          row.remove();
+          refreshExtraPlaceRows();
+        });
+
+        row.appendChild(input);
+        row.appendChild(removeBtn);
+        extraPlacesContainer.appendChild(row);
+        refreshExtraPlaceRows();
+        input.focus();
+      }
+
+      btnAddPlace.addEventListener("click", addExtraPlaceRow);
 
       exampleCards.forEach((card) => {
         card.addEventListener("click", () => {
@@ -1849,6 +2062,9 @@
         beyondSourcesList.replaceChildren();
         beyondSourcesContainer.classList.add("hidden");
         emptyCard.classList.add("hidden");
+        combinedTasteCard.classList.add("hidden");
+        combinedTagsRow.replaceChildren();
+        combinedPlacesList.replaceChildren();
         topMatchContainer.classList.add("hidden");
         topMatchContainer.replaceChildren();
         alsoSection.classList.add("hidden");
@@ -1864,6 +2080,9 @@
         submitBtn.disabled = true;
         chipBus.disabled = true;
         chipEnglish.disabled = true;
+        btnAddPlace.disabled = true;
+        getExtraPlaceInputs().forEach((el) => { el.disabled = true; });
+        extraPlacesContainer.querySelectorAll(".remove-place-btn").forEach((el) => { el.disabled = true; });
 
         resultsArea.classList.remove("hidden");
         resetResultViews();
@@ -1884,6 +2103,9 @@
         submitBtn.disabled = false;
         chipBus.disabled = false;
         chipEnglish.disabled = false;
+        btnAddPlace.disabled = false;
+        getExtraPlaceInputs().forEach((el) => { el.disabled = false; });
+        extraPlacesContainer.querySelectorAll(".remove-place-btn").forEach((el) => { el.disabled = false; });
         clearInterval(loadingTimerId);
         loadingTimerId = null;
         loadingCard.classList.add("hidden");
@@ -2078,13 +2300,81 @@
         }
       }
 
+      function renderCombinedTaste(combinedProfile, placeProfiles) {
+        if (!combinedProfile || !Array.isArray(placeProfiles) || placeProfiles.length < 2) {
+          combinedTasteCard.classList.add("hidden");
+          return;
+        }
+
+        combinedTagsRow.replaceChildren();
+        combinedPlacesList.replaceChildren();
+
+        const cat = typeof combinedProfile.category === "string"
+          ? combinedProfile.category.trim().toLowerCase()
+          : "";
+        if (cat && cat !== "all") {
+          const catChip = document.createElement("span");
+          catChip.className = "tag-chip access";
+          catChip.textContent = `${getCategoryEmoji(cat)} ${cat}`;
+          combinedTagsRow.appendChild(catChip);
+        }
+
+        const moods = Array.isArray(combinedProfile.mood_tags) ? combinedProfile.mood_tags : [];
+        moods.forEach((tag) => {
+          const chip = document.createElement("span");
+          chip.className = "tag-chip mood";
+          chip.textContent = formatTagLabel(tag);
+          combinedTagsRow.appendChild(chip);
+        });
+
+        const purposes = Array.isArray(combinedProfile.purpose_tags) ? combinedProfile.purpose_tags : [];
+        purposes.forEach((tag) => {
+          const chip = document.createElement("span");
+          chip.className = "tag-chip purpose";
+          chip.textContent = formatTagLabel(tag);
+          combinedTagsRow.appendChild(chip);
+        });
+
+        placeProfiles.forEach((place) => {
+          if (!place || typeof place !== "object") return;
+          const row = document.createElement("div");
+          row.className = "combined-place-row";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "combined-place-name";
+          nameSpan.textContent = place.name ? String(place.name) : "Place";
+          row.appendChild(nameSpan);
+
+          const pMoods = Array.isArray(place.mood_tags) ? place.mood_tags : [];
+          const pPurposes = Array.isArray(place.purpose_tags) ? place.purpose_tags : [];
+          pMoods.forEach((tag) => {
+            const chip = document.createElement("span");
+            chip.className = "tag-chip mood";
+            chip.textContent = formatTagLabel(tag);
+            row.appendChild(chip);
+          });
+          pPurposes.forEach((tag) => {
+            const chip = document.createElement("span");
+            chip.className = "tag-chip purpose";
+            chip.textContent = formatTagLabel(tag);
+            row.appendChild(chip);
+          });
+
+          combinedPlacesList.appendChild(row);
+        });
+
+        combinedTasteCard.classList.remove("hidden");
+      }
+
       function renderSuccess(data) {
         resultsArea.classList.remove("hidden");
         resetResultViews();
 
         const replyText = typeof data.reply_text === "string" ? data.reply_text : "";
         const spots = Array.isArray(data.spots) ? data.spots : [];
-        currentTasteProfile = getValidProfile(data.profile);
+        currentTasteProfile = getValidProfile(data.combined_profile || data.profile);
+
+        renderCombinedTaste(data.combined_profile, data.place_profiles);
 
         const hasActiveFilter = (chipBus.getAttribute("aria-pressed") === "true") ||
                                 (chipEnglish.getAttribute("aria-pressed") === "true");
@@ -2135,23 +2425,61 @@
         event.preventDefault();
         if (isSubmitting) return;
 
-        const baseQuery = queryInput.value.trim();
-        if (!baseQuery) {
+        const allInputs = [queryInput, ...getExtraPlaceInputs()];
+        const nonEmptyPlaces = allInputs
+          .map((el) => el.value.trim())
+          .filter(Boolean);
+
+        if (nonEmptyPlaces.length === 0) {
           renderError("Please enter a place name, Google Maps link, or a short description.");
           return;
         }
 
-        let finalQuery = baseQuery;
+        const filterParts = [];
         if (chipBus.getAttribute("aria-pressed") === "true") {
-          finalQuery += " I need to get there by bus.";
+          filterParts.push("I need to get there by bus.");
         }
         if (chipEnglish.getAttribute("aria-pressed") === "true") {
-          finalQuery += " It should have an English menu.";
+          filterParts.push("It should have an English menu.");
         }
+        const filterText = filterParts.join(" ");
 
-        if (finalQuery.length > 500) {
-          renderError("Your input with active filters exceeds 500 characters. Please shorten your description slightly.");
-          return;
+        let requestBody = null;
+        if (nonEmptyPlaces.length === 1) {
+          const rawPlace = nonEmptyPlaces[0];
+          const isUrl = rawPlace.startsWith("http://") || rawPlace.startsWith("https://");
+          if (isUrl && rawPlace.length > 600) {
+            renderError("Links must be within 600 characters.");
+            return;
+          } else if (!isUrl && rawPlace.length > 200) {
+            renderError("Descriptions must be within 200 characters.");
+            return;
+          }
+          const finalQuery = filterText ? `${rawPlace} ${filterText}` : rawPlace;
+          if (finalQuery.length > 1200) {
+            renderError("Total input must be within 1200 characters.");
+            return;
+          }
+          requestBody = { query: finalQuery };
+        } else {
+          for (const p of nonEmptyPlaces) {
+            const isUrl = p.startsWith("http://") || p.startsWith("https://");
+            if (isUrl && p.length > 600) {
+              renderError("Links must be within 600 characters.");
+              return;
+            } else if (!isUrl && p.length > 200) {
+              renderError("Descriptions must be within 200 characters.");
+              return;
+            }
+          }
+          const totalLen = nonEmptyPlaces.reduce((sum, p) => sum + p.length, 0) + filterText.length;
+          if (totalLen > 1200) {
+            renderError("Total input must be within 1200 characters.");
+            return;
+          }
+          requestBody = filterText
+            ? { places: nonEmptyPlaces, query: filterText }
+            : { places: nonEmptyPlaces };
         }
 
         startLoadingUI();
@@ -2163,7 +2491,7 @@
           const response = await fetch("/api/recommend", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: finalQuery }),
+            body: JSON.stringify(requestBody),
             signal: controller.signal
           });
 
@@ -2185,7 +2513,7 @@
           }
         } catch (err) {
           if (err && err.name === "AbortError") {
-            renderError("The request timed out after 45 seconds. Please try again.");
+            renderError("The request timed out after 50 seconds. Please try again.");
           } else {
             renderError("Network error. Please check your connection and try again.");
           }
