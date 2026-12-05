@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import threading
 import time
 from typing import Any
@@ -450,8 +451,13 @@ async def recommend(payload: RecommendRequest):
                 for idx, vp in enumerate(valid_places, start=1)
             ]
 
+            raw_title = list_result.get("title")
+            clean_title = raw_title
+            if isinstance(raw_title, str) and raw_title.startswith("@") and ":" in raw_title:
+                clean_title = re.sub(r"^@[^:]+:\s*", "", raw_title).strip()
+
             imported_list = {
-                "title": list_result.get("title"),
+                "title": clean_title,
                 "count": len(imported_names),
                 "total": list_result.get("total", len(imported_names)),
                 "names": imported_names,

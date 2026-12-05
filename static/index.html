@@ -437,6 +437,13 @@
       opacity: 0.88;
     }
 
+    .link-privacy-notice {
+      margin: -6px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-body);
+      opacity: 0.88;
+    }
+
     .imported-list-notice {
       margin: 0;
       padding: 0 6px;
@@ -1387,6 +1394,8 @@
               class="neu-textarea"
               maxlength="1200"
               placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
+              autocomplete="off"
+              spellcheck="false"
             ></textarea>
 
             <div id="extra-places-container" class="extra-places-container"></div>
@@ -1395,6 +1404,7 @@
               <button type="button" id="btn-add-place" class="add-place-btn">+ Add another place (up to 3)</button>
             </div>
             <p class="input-helper">Saved list share links are supported (experimental, public lists only)</p>
+            <p id="link-privacy-notice" class="link-privacy-notice hidden">Link cleared for privacy. Paste it again to retry.</p>
 
             <div class="search-controls">
               <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
@@ -1636,6 +1646,7 @@
       const extraPlacesContainer = document.getElementById("extra-places-container");
       const btnAddPlace = document.getElementById("btn-add-place");
       const charCounter = document.getElementById("char-counter");
+      const linkPrivacyNotice = document.getElementById("link-privacy-notice");
       const submitBtn = document.getElementById("submit-btn");
       const chipBus = document.getElementById("chip-bus");
       const chipEnglish = document.getElementById("chip-english");
@@ -1854,7 +1865,12 @@
         input.type = "text";
         input.className = "neu-input extra-place-input";
         input.maxLength = 600;
-        input.addEventListener("input", updateCharCounter);
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.addEventListener("input", () => {
+          linkPrivacyNotice.classList.add("hidden");
+          updateCharCounter();
+        });
 
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
@@ -1877,6 +1893,7 @@
 
       exampleCards.forEach((card) => {
         card.addEventListener("click", () => {
+          linkPrivacyNotice.classList.add("hidden");
           const text = card.getAttribute("data-example") || "";
           exampleCards.forEach((other) => other.setAttribute("aria-pressed", "false"));
           card.setAttribute("aria-pressed", "true");
@@ -1887,6 +1904,7 @@
       });
 
       queryInput.addEventListener("input", () => {
+        linkPrivacyNotice.classList.add("hidden");
         updateCharCounter();
         const current = queryInput.value;
         exampleCards.forEach((card) => {
@@ -2479,12 +2497,14 @@
         event.preventDefault();
         if (isSubmitting) return;
 
+        linkPrivacyNotice.classList.add("hidden");
+
         const allInputs = [queryInput, ...getExtraPlaceInputs()];
-        const nonEmptyPlaces = allInputs
+        let placesSnapshot = allInputs
           .map((el) => el.value.trim())
           .filter(Boolean);
 
-        if (nonEmptyPlaces.length === 0) {
+        if (placesSnapshot.length === 0) {
           renderError("Please enter a place name, Google Maps link, or a short description.");
           return;
         }
@@ -2499,8 +2519,8 @@
         const filterText = filterParts.join(" ");
 
         let requestBody = null;
-        if (nonEmptyPlaces.length === 1) {
-          const rawPlace = nonEmptyPlaces[0];
+        if (placesSnapshot.length === 1) {
+          const rawPlace = placesSnapshot[0];
           const isUrl = rawPlace.startsWith("http://") || rawPlace.startsWith("https://");
           if (isUrl && rawPlace.length > 600) {
             renderError("Links must be within 600 characters.");
@@ -2516,7 +2536,7 @@
           }
           requestBody = { query: finalQuery };
         } else {
-          for (const p of nonEmptyPlaces) {
+          for (const p of placesSnapshot) {
             const isUrl = p.startsWith("http://") || p.startsWith("https://");
             if (isUrl && p.length > 600) {
               renderError("Links must be within 600 characters.");
@@ -2526,14 +2546,27 @@
               return;
             }
           }
-          const totalLen = nonEmptyPlaces.reduce((sum, p) => sum + p.length, 0) + filterText.length;
+          const totalLen = placesSnapshot.reduce((sum, p) => sum + p.length, 0) + filterText.length;
           if (totalLen > 1200) {
             renderError("Total input must be within 1200 characters.");
             return;
           }
           requestBody = filterText
-            ? { places: nonEmptyPlaces, query: filterText }
-            : { places: nonEmptyPlaces };
+            ? { places: placesSnapshot, query: filterText }
+            : { places: placesSnapshot };
+        }
+
+        let linkCleared = false;
+        allInputs.forEach((el) => {
+          const trimmed = el.value.trim();
+          if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            el.value = "";
+            linkCleared = true;
+          }
+        });
+        if (linkCleared) {
+          updateCharCounter();
+          linkPrivacyNotice.classList.remove("hidden");
         }
 
         startLoadingUI();
@@ -2572,6 +2605,8 @@
             renderError("Network error. Please check your connection and try again.");
           }
         } finally {
+          placesSnapshot = null;
+          requestBody = null;
           clearTimeout(timeoutId);
           stopLoadingUI();
         }
