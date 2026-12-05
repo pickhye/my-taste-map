@@ -1992,13 +1992,6 @@
         nameEl.textContent = `${nameEn}${nameKo}`;
         card.appendChild(nameEl);
 
-        if (spot.curator_rating !== undefined && spot.curator_rating !== null && spot.curator_rating !== "") {
-          const ratingEl = document.createElement("div");
-          ratingEl.className = "spot-rating";
-          ratingEl.textContent = `Curator rating: ${spot.curator_rating}`;
-          card.appendChild(ratingEl);
-        }
-
         const matchedTags = Array.isArray(spot.matched_tags) ? spot.matched_tags : [];
         if (matchedTags.length > 0) {
           const tagRow = document.createElement("div");
