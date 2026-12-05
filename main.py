@@ -63,6 +63,7 @@ VALID_PURPOSES: frozenset[str] = frozenset(
 ALLOWED_LANGS: dict[str, str] = {
     "en": "English",
     "zh": "Simplified Chinese",
+    "ko": "Korean",
 }
 
 

@@ -41,7 +41,7 @@
       padding: 0;
       background-color: var(--bg);
       color: var(--text-body);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
@@ -1105,7 +1105,7 @@
 
     /* Leaflet Popup Styling */
     .popup-content {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
       color: var(--text-body);
       min-width: 190px;
       max-width: 240px;
@@ -1482,6 +1482,10 @@
             <span>中文(简体)</span>
             <span class="lang-check" aria-hidden="true">✓</span>
           </button>
+          <button type="button" class="lang-option" role="menuitemradio" data-lang="ko" aria-checked="false">
+            <span>한국어</span>
+            <span class="lang-check" aria-hidden="true">✓</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1763,7 +1767,8 @@
 
       const HTML_LANG_MAP = {
         en: "en",
-        zh: "zh-CN"
+        zh: "zh-CN",
+        ko: "ko"
       };
 
       const I18N = {
@@ -1988,6 +1993,117 @@
           tag_chatting: "聊天聚会",
           tag_bus_accessible: "公交可达",
           tag_english_menu: "提供英文菜单"
+        },
+        ko: {
+          pageTitle: "My Taste Map — 제주 로컬 스팟 큐레이션",
+          navAriaLabel: "메인 메뉴",
+          langButtonLabel: "언어 선택",
+          tabHome: "홈",
+          tabNews: "소식",
+          tabThemes: "테마 코스",
+          tabFestivals: "축제 & 행사",
+          heroSubtitle: "좋아하던 그 장소, 제주에서 찾기",
+          examplesAriaLabel: "예시 검색어",
+          catCafe: "카페",
+          catRestaurant: "식당",
+          catWalk: "산책로",
+          catSpot: "장소",
+          exampleCafePrompt: "노트북으로 작업하기 좋은 아늑한 카페",
+          exampleRestaurantPrompt: "친구들과 이야기 나누기 좋은 활기찬 로컬 식당",
+          exampleWalkPrompt: "산책하기 좋은 조용하고 경치 멋진 해변",
+          searchAriaLabel: "제주 큐레이션 스팟 검색",
+          inputLabel: "좋아하는 장소를 설명하거나 Google 지도 링크를 붙여넣으세요",
+          inputPlaceholder: "예: 노트북으로 작업하기 좋은 아늑한 카페, 또는 https://maps.app.goo.gl/...",
+          extraPlacePlaceholder: "장소 {num}: 이름, 설명 또는 Google 지도 링크",
+          extraPlaceAriaLabel: "장소 {num}",
+          removePlaceAriaLabel: "장소 {num} 삭제",
+          addPlaceBtn: "+ 다른 장소 추가 (최대 3개)",
+          savedListHelper: "Google 지도 저장 목록 공유 링크를 지원합니다 (실험 기능, 공개 목록 전용)",
+          linkPrivacyNotice: "개인정보 보호를 위해 링크가 지워졌습니다. 다시 시도하려면 링크를 붙여넣으세요.",
+          filtersAriaLabel: "편의 필터 (선택)",
+          filterBus: "🚌 버스 접근 가능",
+          filterEnglish: "🇬🇧 영어 메뉴 제공",
+          submitBtn: "제주 스팟 찾기",
+          loadingStep1: "취향을 분석하고 있어요…",
+          loadingStep2: "딱 맞는 제주 스팟을 찾는 중이에요…",
+          loadingStep3: "나만의 지도를 구성하고 있어요…",
+          lowMatchBanner: "아직 딱 맞는 장소를 찾지 못했어요 — 가장 가까운 큐레이션 스팟을 추천해 드려요.",
+          emptyWithFilters: "선택한 필터와 일치하는 장소가 없습니다. 필터를 해제해 보세요.",
+          emptyNoMatch: "큐레이션 지도에서 일치하는 스팟을 찾지 못했습니다.",
+          importedPartialWithTitle: "저장 목록 \"{title}\"에서 {total}개 중 {count}개 장소를 가져왔습니다 (실험 기능)",
+          importedAllWithTitle: "저장 목록 \"{title}\"에서 {count}개 장소를 가져왔습니다 (실험 기능)",
+          importedPartialNoTitle: "저장 목록에서 {total}개 중 {count}개 장소를 가져왔습니다 (실험 기능)",
+          importedAllNoTitle: "저장 목록에서 {count}개 장소를 가져왔습니다 (실험 기능)",
+          combinedTasteTitle: "종합 취향 분석",
+          placeFallback: "장소",
+          skippedClassify: "분석 건너뜀 (분류 불가)",
+          topMatch: "가장 잘 맞는 곳",
+          alsoConsider: "함께 추천하는 곳",
+          whyItFits: "추천 이유",
+          openInMaps: "Google 지도에서 열기 ↗",
+          curatedSpotFallback: "큐레이션 스팟",
+          visitedMonthYear: "{year}년 {month}월 방문",
+          visitedFallback: "{date} 방문",
+          beyondMapTitle: "지도 너머의 발견",
+          beyondMapSubtitle: "웹 검색 결과 — 직접 방문하지 않은 장소입니다",
+          beyondLoading: "비슷한 분위기의 장소를 웹에서 찾는 중이에요…",
+          webSpotFallback: "웹 탐색 스팟",
+          searchSuggestionsTitle: "검색 제안",
+          sourcesLabel: "출처:",
+          manualWebSearchBtn: "원하는 곳이 없나요? 웹에서 검색하기",
+          beyondUnavailable: "현재 웹 검색을 이용할 수 없습니다.",
+          beyondRateLimit: "오늘의 웹 검색 한도에 도달했습니다. 내일 다시 시도해 주세요.",
+          beyondTimeout: "웹 검색 요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+          beyondFailed: "웹 추천 장소를 불러오지 못했습니다.",
+          mapAsideAriaLabel: "제주 큐레이션 지도",
+          mapEyebrow: "제주 큐레이션 지도",
+          mapTitle: "로컬 스팟 둘러보기",
+          mapRegionAriaLabel: "제주 큐레이션 스팟 인터랙티브 지도",
+          prevSpot: "이전 장소",
+          resetMap: "제주 전체 보기",
+          nextSpot: "다음 장소",
+          mapLoading: "제주 큐레이션 스팟을 불러오는 중이에요…",
+          mapStatusCount: "지도에 {count}개의 제주 스팟 표시 중",
+          mapStatusTheme: "{count}개의 테마 코스 스팟 강조 표시 중",
+          mapLibError: "지도 라이브러리를 불러올 수 없습니다.",
+          mapNoCoords: "지도 좌표가 있는 장소가 없습니다.",
+          mapLoadError: "지도의 큐레이션 스팟을 불러오지 못했습니다.",
+          newsTitle: "제주에 오신 것을 환영합니다 🍊",
+          newsLead: "안녕하세요, 제주에 사는 로컬 Summer입니다. 집 근처 좋아하던 단골 공간이 그리운 교환학생과 여행자, 제주 주민 모두를 위해 My Taste Map을 만들었습니다. 본국이나 집 근처에서 아끼던 장소를 알려주시면, 제주에서 꼭 닮은 분위기의 로컬 스팟을 찾아드립니다. 광고나 협찬 없이 오직 발로 뛰어 엄선한 장소들입니다.",
+          howItWorks: "이용 방법",
+          howStep1: "자주 가던 좋아하는 장소를 알려주세요.",
+          howStep2: "장소의 분위기와 방문 목적을 분석합니다.",
+          howStep3: "Google 지도 링크와 함께 엄선된 제주 스팟을 추천받으세요.",
+          tryItNow: "지금 시작하기",
+          showOnMap: "지도에서 보기",
+          openRouteInMaps: "Google 지도에서 코스 열기 ↗",
+          festivalsTitle: "축제 & 행사",
+          festivalsLead: "제주 공식 축제 캘린더는 비짓제주(Visit Jeju)에서 운영합니다. 머무시는 동안 열리는 행사를 확인해 보세요.",
+          festivalsCalendarBtn: "공식 축제 캘린더 열기 ↗",
+          festivalsNoldaLink: "로컬 문화예술 소식 (제주놀다) ↗",
+          eventDetails: "행사 정보 ↗",
+          jejuEventFallback: "제주 행사",
+          errEmptyInput: "장소 이름, Google 지도 링크 또는 간단한 설명을 입력해 주세요.",
+          errMaxPlaces: "한 번에 최대 3개 장소까지 입력할 수 있습니다.",
+          errLinkTooLong: "링크는 600자 이내여야 합니다.",
+          errDescTooLong: "설명은 200자 이내여야 합니다.",
+          errTotalTooLong: "전체 입력 길이는 1200자 이내여야 합니다.",
+          errSavedListUnreadable: "저장 목록을 읽을 수 없습니다. 비공개 목록이거나 지원되지 않는 형식일 수 있습니다. 최대 3개의 장소 링크나 이름을 직접 입력해 주세요.",
+          errParseResponse: "서버 응답을 읽을 수 없습니다 (HTTP {status}). 다시 시도해 주세요.",
+          errGenericHttp: "오류가 발생했습니다 (HTTP {status}). 다시 시도해 주세요.",
+          errServerInternal: "요청을 처리하는 도중 서버 내부 오류가 발생했습니다. 다시 시도해 주세요.",
+          errTimeout: "요청 시간이 초과되었습니다. 다시 시도해 주세요.",
+          errNetwork: "네트워크 오류가 발생했습니다. 연결 상태를 확인하고 다시 시도해 주세요.",
+          tag_quiet: "조용한",
+          tag_cozy: "아늑한",
+          tag_lively: "활기찬",
+          tag_scenic: "경치 좋은",
+          tag_work_study: "작업/공부",
+          tag_solo_dining: "혼밥",
+          tag_walking: "산책",
+          tag_chatting: "대화/모임",
+          tag_bus_accessible: "버스 접근 가능",
+          tag_english_menu: "영어 메뉴 제공"
         }
       };
 
@@ -2174,7 +2290,7 @@
           const monthNum = parseInt(match[2], 10);
           const monthIdx = monthNum - 1;
           if (monthIdx >= 0 && monthIdx < 12) {
-            const monthDisplay = currentLang === "zh" ? String(monthNum) : MONTH_NAMES[monthIdx];
+            const monthDisplay = (currentLang === "zh" || currentLang === "ko") ? String(monthNum) : MONTH_NAMES[monthIdx];
             return t("visitedMonthYear", { month: monthDisplay, year });
           }
         }
