@@ -423,10 +423,10 @@ async def recommend(payload: RecommendRequest):
             )
         if list_result is not None:
             raw_places = list_result.get("places") or []
-            imported_names: list[str] = []
-            formatted_place_lines: list[str] = []
+            valid_places: list[dict[str, str]] = []
+            seen_list_names: set[str] = set()
 
-            for idx, p in enumerate(raw_places, start=1):
+            for p in raw_places:
                 if isinstance(p, dict):
                     name = str(p.get("name") or "").strip()
                     details = str(p.get("details") or "").strip()
@@ -434,12 +434,21 @@ async def recommend(payload: RecommendRequest):
                     name = str(p).strip()
                     details = ""
 
-                if name:
-                    imported_names.append(name)
-                    if details:
-                        formatted_place_lines.append(f"Place {idx}: {name} ({details})")
-                    else:
-                        formatted_place_lines.append(f"Place {idx}: {name}")
+                if not name:
+                    continue
+                norm_name = name.lower()
+                if norm_name in seen_list_names:
+                    continue
+                seen_list_names.add(norm_name)
+                valid_places.append({"name": name, "details": details})
+
+            imported_names = [vp["name"] for vp in valid_places]
+            formatted_place_lines = [
+                f"Place {idx}: {vp['name']} ({vp['details']})"
+                if vp["details"]
+                else f"Place {idx}: {vp['name']}"
+                for idx, vp in enumerate(valid_places, start=1)
+            ]
 
             imported_list = {
                 "title": list_result.get("title"),
@@ -448,14 +457,13 @@ async def recommend(payload: RecommendRequest):
                 "names": imported_names,
             }
 
-            if len(formatted_place_lines) == 1:
-                single_p = raw_places[0]
-                if isinstance(single_p, dict):
-                    s_name = str(single_p.get("name") or "").strip()
-                    s_details = str(single_p.get("details") or "").strip()
-                    agent_input = f"{s_name} ({s_details})" if s_details else s_name
-                else:
-                    agent_input = str(single_p).strip()
+            if len(valid_places) == 1:
+                vp0 = valid_places[0]
+                agent_input = (
+                    f"{vp0['name']} ({vp0['details']})"
+                    if vp0["details"]
+                    else vp0["name"]
+                )
             else:
                 agent_input = "\n".join(formatted_place_lines)
 
@@ -601,6 +609,15 @@ async def recommend(payload: RecommendRequest):
         if isinstance(last_combine_result, dict)
         else None
     )
+    expected_place_names: list[str | None] = []
+    if imported_list is not None and isinstance(imported_list.get("names"), list):
+        expected_place_names = [str(n).strip() or None for n in imported_list["names"]]
+    elif payload.places is not None:
+        expected_place_names = [
+            None if (p.startswith("http://") or p.startswith("https://")) else p
+            for p in cleaned_places
+        ]
+
     raw_place_profiles = (
         last_combine_result.get("places")
         if isinstance(last_combine_result, dict)
@@ -610,16 +627,24 @@ async def recommend(payload: RecommendRequest):
     if isinstance(raw_place_profiles, list):
         deduped_profiles: list[dict[str, Any]] = []
         seen_profile_names: set[str] = set()
-        for item in raw_place_profiles:
+        for idx, item in enumerate(raw_place_profiles):
             if not isinstance(item, dict):
                 continue
-            item_name = str(item.get("name") or "").strip()
+            item_copy = dict(item)
+            item_name = str(item_copy.get("name") or "").strip()
+            if (
+                not item_name
+                and idx < len(expected_place_names)
+                and expected_place_names[idx]
+            ):
+                item_name = expected_place_names[idx]
+                item_copy["name"] = item_name
             norm_key = item_name.lower()
             if norm_key:
                 if norm_key in seen_profile_names:
                     continue
                 seen_profile_names.add(norm_key)
-            deduped_profiles.append(item)
+            deduped_profiles.append(item_copy)
         place_profiles = deduped_profiles
 
     profile = combined_profile if combined_profile is not None else last_search_args
