@@ -601,11 +601,26 @@ async def recommend(payload: RecommendRequest):
         if isinstance(last_combine_result, dict)
         else None
     )
-    place_profiles = (
+    raw_place_profiles = (
         last_combine_result.get("places")
         if isinstance(last_combine_result, dict)
         else None
     )
+    place_profiles: list[dict[str, Any]] | None = None
+    if isinstance(raw_place_profiles, list):
+        deduped_profiles: list[dict[str, Any]] = []
+        seen_profile_names: set[str] = set()
+        for item in raw_place_profiles:
+            if not isinstance(item, dict):
+                continue
+            item_name = str(item.get("name") or "").strip()
+            norm_key = item_name.lower()
+            if norm_key:
+                if norm_key in seen_profile_names:
+                    continue
+                seen_profile_names.add(norm_key)
+            deduped_profiles.append(item)
+        place_profiles = deduped_profiles
 
     profile = combined_profile if combined_profile is not None else last_search_args
     force_web = os.getenv("FORCE_WEB_FALLBACK") == "1"

@@ -110,8 +110,9 @@ def _parse_entitylist_places(raw_text: str) -> tuple[str | None, list[dict[str, 
                     if len(entry) > 2 and isinstance(entry[2], str) and entry[2].strip():
                         if len(entry) > 1 and isinstance(entry[1], list):
                             name = entry[2].strip()
-                            if name not in seen_names:
-                                seen_names.add(name)
+                            norm_name = name.lower()
+                            if norm_name not in seen_names:
+                                seen_names.add(norm_name)
                                 details_parts: list[str] = []
                                 meta = entry[1]
                                 if len(meta) > 4 and isinstance(meta[4], str) and meta[4].strip():
