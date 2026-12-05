@@ -41,7 +41,7 @@
       padding: 0;
       background-color: var(--bg);
       color: var(--text-body);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
@@ -67,9 +67,18 @@
       }
     }
 
-    /* Top Navigation */
-    .top-nav {
+    /* Top Bar & Navigation */
+    .top-bar {
       width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .top-nav {
+      flex: 1 1 auto;
+      min-width: 0;
       background-color: var(--bg);
       border-radius: var(--radius);
       box-shadow: var(--neu-raised);
@@ -77,6 +86,99 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    .lang-switcher {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: var(--neu-raised-sm);
+      color: var(--text-title);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--primary);
+    }
+
+    .lang-btn[aria-expanded="true"] {
+      box-shadow: var(--neu-inset-sm);
+      color: var(--primary);
+    }
+
+    .lang-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 160px;
+      max-width: calc(100vw - 32px);
+      z-index: 1000;
+      background-color: var(--bg);
+      border-radius: 18px;
+      box-shadow: var(--neu-raised);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lang-option {
+      appearance: none;
+      border: none;
+      width: 100%;
+      background-color: var(--bg);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-title);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      white-space: nowrap;
+      transition: box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    .lang-option:hover {
+      color: var(--primary);
+      box-shadow: var(--neu-raised-sm);
+    }
+
+    .lang-option[aria-checked="true"] {
+      box-shadow: var(--neu-inset-sm);
+      color: var(--primary);
+    }
+
+    .lang-check {
+      font-size: 0.9rem;
+      font-weight: 700;
+      visibility: hidden;
+    }
+
+    .lang-option[aria-checked="true"] .lang-check {
+      visibility: visible;
     }
 
     @media (max-width: 640px) {
@@ -699,6 +801,8 @@
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.02em;
+      white-space: normal;
+      line-height: 1.35;
     }
 
     .spot-card.web-card {
@@ -1001,7 +1105,7 @@
 
     /* Leaflet Popup Styling */
     .popup-content {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
       color: var(--text-body);
       min-width: 190px;
       max-width: 240px;
@@ -1299,45 +1403,88 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Top Navigation -->
-    <nav class="top-nav" role="tablist" aria-label="Main sections">
-      <button
-        type="button"
-        class="nav-tab"
-        role="tab"
-        id="tab-home"
-        data-tab="home"
-        aria-controls="panel-home"
-        aria-selected="true"
-      >Home</button>
-      <button
-        type="button"
-        class="nav-tab"
-        role="tab"
-        id="tab-news"
-        data-tab="news"
-        aria-controls="panel-news"
-        aria-selected="false"
-      >News</button>
-      <button
-        type="button"
-        class="nav-tab"
-        role="tab"
-        id="tab-themes"
-        data-tab="themes"
-        aria-controls="panel-themes"
-        aria-selected="false"
-      >Themes</button>
-      <button
-        type="button"
-        class="nav-tab"
-        role="tab"
-        id="tab-festivals"
-        data-tab="festivals"
-        aria-controls="panel-festivals"
-        aria-selected="false"
-      >Festivals &amp; Events</button>
-    </nav>
+    <!-- Top Navigation & Language Switcher -->
+    <div class="top-bar">
+      <nav class="top-nav" role="tablist" aria-label="Main sections" data-i18n-aria-label="navAriaLabel">
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-home"
+          data-tab="home"
+          aria-controls="panel-home"
+          aria-selected="true"
+          data-i18n="tabHome"
+        >Home</button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-news"
+          data-tab="news"
+          aria-controls="panel-news"
+          aria-selected="false"
+          data-i18n="tabNews"
+        >News</button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-themes"
+          data-tab="themes"
+          aria-controls="panel-themes"
+          aria-selected="false"
+          data-i18n="tabThemes"
+        >Themes</button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          id="tab-festivals"
+          data-tab="festivals"
+          aria-controls="panel-festivals"
+          aria-selected="false"
+          data-i18n="tabFestivals"
+        >Festivals &amp; Events</button>
+      </nav>
+
+      <div class="lang-switcher" id="lang-switcher">
+        <button
+          type="button"
+          id="btn-lang-toggle"
+          class="lang-btn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="lang-menu"
+          aria-label="Select language"
+          title="Select language"
+          data-i18n-aria-label="langButtonLabel"
+          data-i18n-title="langButtonLabel"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <path d="M2.5 12h19"></path>
+            <path d="M12 2.5a14.5 14.5 0 0 1 0 19"></path>
+            <path d="M12 2.5a14.5 14.5 0 0 0 0 19"></path>
+          </svg>
+        </button>
+        <div
+          id="lang-menu"
+          class="lang-menu hidden"
+          role="menu"
+          aria-labelledby="btn-lang-toggle"
+        >
+          <button type="button" class="lang-option" role="menuitemradio" data-lang="en" aria-checked="true">
+            <span>English</span>
+            <span class="lang-check" aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="lang-option" role="menuitemradio" data-lang="zh" aria-checked="false">
+            <span>中文(简体)</span>
+            <span class="lang-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- HOME TAB PANEL -->
     <main id="panel-home" class="page-shell" role="tabpanel" aria-labelledby="tab-home">
@@ -1347,46 +1494,46 @@
           <div class="hero-badge" aria-hidden="true">🏝️</div>
           <div class="hero-text">
             <h1>My Taste Map</h1>
-            <p>Your Favorite Places, Found in Jeju</p>
+            <p data-i18n="heroSubtitle">Your Favorite Places, Found in Jeju</p>
           </div>
         </header>
 
         <!-- 2. Example Cards -->
-        <section class="examples-grid" aria-label="Example prompts">
+        <section class="examples-grid" aria-label="Example prompts" data-i18n-aria-label="examplesAriaLabel">
           <button
             type="button"
             class="example-card"
-            data-example="A cozy cafe where I can work on my laptop"
+            data-example-key="exampleCafePrompt"
             aria-pressed="false"
           >
             <span class="example-emoji" aria-hidden="true">☕</span>
-            <span>Cafe</span>
+            <span data-i18n="catCafe">Cafe</span>
           </button>
           <button
             type="button"
             class="example-card"
-            data-example="A lively local restaurant to chat with friends"
+            data-example-key="exampleRestaurantPrompt"
             aria-pressed="false"
           >
             <span class="example-emoji" aria-hidden="true">🍽️</span>
-            <span>Restaurant</span>
+            <span data-i18n="catRestaurant">Restaurant</span>
           </button>
           <button
             type="button"
             class="example-card"
-            data-example="A quiet scenic beach for a walk"
+            data-example-key="exampleWalkPrompt"
             aria-pressed="false"
           >
             <span class="example-emoji" aria-hidden="true">🥾</span>
-            <span>Walk</span>
+            <span data-i18n="catWalk">Walk</span>
           </button>
         </section>
 
         <!-- 3. Search Card -->
-        <section class="neu-card" aria-label="Search curated Jeju spots">
+        <section class="neu-card" aria-label="Search curated Jeju spots" data-i18n-aria-label="searchAriaLabel">
           <form id="recommend-form" class="search-form" novalidate>
             <label class="input-label" for="query-input">
-              <span>Describe a place you love or paste a Google Maps link</span>
+              <span data-i18n="inputLabel">Describe a place you love or paste a Google Maps link</span>
               <span id="char-counter" class="char-counter">0 / 1200</span>
             </label>
             <textarea
@@ -1394,6 +1541,7 @@
               class="neu-textarea"
               maxlength="1200"
               placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
+              data-i18n-placeholder="inputPlaceholder"
               autocomplete="off"
               spellcheck="false"
             ></textarea>
@@ -1401,27 +1549,29 @@
             <div id="extra-places-container" class="extra-places-container"></div>
 
             <div id="add-place-row" class="add-place-row">
-              <button type="button" id="btn-add-place" class="add-place-btn">+ Add another place (up to 3)</button>
+              <button type="button" id="btn-add-place" class="add-place-btn" data-i18n="addPlaceBtn">+ Add another place (up to 3)</button>
             </div>
-            <p class="input-helper">Saved list share links are supported (experimental, public lists only)</p>
-            <p id="link-privacy-notice" class="link-privacy-notice hidden">Link cleared for privacy. Paste it again to retry.</p>
+            <p class="input-helper" data-i18n="savedListHelper">Saved list share links are supported (experimental, public lists only)</p>
+            <p id="link-privacy-notice" class="link-privacy-notice hidden" data-i18n="linkPrivacyNotice">Link cleared for privacy. Paste it again to retry.</p>
 
             <div class="search-controls">
-              <div class="filter-chips" role="group" aria-label="Optional accessibility filters">
+              <div class="filter-chips" role="group" aria-label="Optional accessibility filters" data-i18n-aria-label="filtersAriaLabel">
                 <button
                   type="button"
                   id="chip-bus"
                   class="toggle-chip"
                   aria-pressed="false"
+                  data-i18n="filterBus"
                 >🚌 Bus Accessible</button>
                 <button
                   type="button"
                   id="chip-english"
                   class="toggle-chip"
                   aria-pressed="false"
+                  data-i18n="filterEnglish"
                 >🇬🇧 English Menu</button>
               </div>
-              <button type="submit" id="submit-btn" class="primary-btn">Find Jeju Spots</button>
+              <button type="submit" id="submit-btn" class="primary-btn" data-i18n="submitBtn">Find Jeju Spots</button>
             </div>
           </form>
         </section>
@@ -1434,7 +1584,7 @@
           </div>
 
           <div id="error-card" class="error-card hidden" role="alert"></div>
-          <div id="low-match-banner" class="status-banner hidden">
+          <div id="low-match-banner" class="status-banner hidden" data-i18n="lowMatchBanner">
             No close match yet — here's the nearest curated spot.
           </div>
 
@@ -1444,8 +1594,8 @@
 
           <p id="imported-list-notice" class="imported-list-notice hidden"></p>
 
-          <section id="combined-taste-card" class="neu-card combined-taste-card hidden" aria-label="Your combined taste">
-            <h2>Your combined taste</h2>
+          <section id="combined-taste-card" class="neu-card combined-taste-card hidden" aria-label="Your combined taste" data-i18n-aria-label="combinedTasteTitle">
+            <h2 data-i18n="combinedTasteTitle">Your combined taste</h2>
             <div id="combined-tags-row" class="tag-row"></div>
             <div id="combined-places-list" class="combined-places-list"></div>
           </section>
@@ -1453,37 +1603,37 @@
           <div id="top-match-container" class="hidden"></div>
 
           <div id="also-section" class="hidden">
-            <h2 class="section-heading">Also consider</h2>
+            <h2 class="section-heading" data-i18n="alsoConsider">Also consider</h2>
             <div id="also-grid" class="also-grid" style="margin-top: 12px;"></div>
           </div>
 
           <article id="why-card" class="neu-card why-card hidden">
-            <h2>Why it fits</h2>
+            <h2 data-i18n="whyItFits">Why it fits</h2>
             <div id="why-paragraphs" class="why-paragraphs"></div>
           </article>
 
-          <section id="beyond-map-section" class="beyond-map-section hidden" aria-label="Beyond my map">
+          <section id="beyond-map-section" class="beyond-map-section hidden" aria-label="Beyond my map" data-i18n-aria-label="beyondMapTitle">
             <div class="beyond-header">
-              <h2 class="section-heading">Beyond my map</h2>
-              <p class="beyond-label">Found on the web — not personally visited</p>
+              <h2 class="section-heading" data-i18n="beyondMapTitle">Beyond my map</h2>
+              <p class="beyond-label" data-i18n="beyondMapSubtitle">Found on the web — not personally visited</p>
             </div>
             <div id="beyond-loading" class="neu-card loading-card hidden" role="status">
               <div class="spinner" aria-hidden="true"></div>
-              <p id="beyond-loading-text" class="loading-text">Searching the web for similar places…</p>
+              <p id="beyond-loading-text" class="loading-text" data-i18n="beyondLoading">Searching the web for similar places…</p>
             </div>
             <div id="beyond-notice" class="empty-card hidden" role="status"></div>
             <div id="beyond-content" class="hidden">
               <div id="beyond-picks-grid" class="also-grid"></div>
               <div id="beyond-suggestions-container" class="beyond-suggestions-container hidden"></div>
               <div id="beyond-sources-container" class="beyond-sources-container hidden">
-                <span class="sources-label">Sources:</span>
+                <span class="sources-label" data-i18n="sourcesLabel">Sources:</span>
                 <ul id="beyond-sources-list" class="sources-list"></ul>
               </div>
             </div>
           </section>
 
           <div id="manual-web-search-container" class="manual-web-search-container hidden">
-            <button type="button" id="btn-manual-web-search" class="secondary-btn">
+            <button type="button" id="btn-manual-web-search" class="secondary-btn" data-i18n="manualWebSearchBtn">
               Not what you're looking for? Search the web
             </button>
           </div>
@@ -1491,15 +1641,15 @@
       </div>
 
       <!-- 5. Map Card -->
-      <aside class="map-column" aria-label="Curated Jeju map">
+      <aside class="map-column" aria-label="Curated Jeju map" data-i18n-aria-label="mapAsideAriaLabel">
         <section class="neu-card map-card">
           <div>
-            <p class="map-eyebrow">CURATED JEJU MAP</p>
-            <h2 class="map-title">Explore Local Spots</h2>
+            <p class="map-eyebrow" data-i18n="mapEyebrow">CURATED JEJU MAP</p>
+            <h2 class="map-title" data-i18n="mapTitle">Explore Local Spots</h2>
           </div>
 
           <div class="map-frame">
-            <div id="jeju-map" role="region" aria-label="Interactive map of curated Jeju spots"></div>
+            <div id="jeju-map" role="region" aria-label="Interactive map of curated Jeju spots" data-i18n-aria-label="mapRegionAriaLabel"></div>
           </div>
 
           <div class="map-controls">
@@ -1509,6 +1659,8 @@
               class="icon-circle-btn"
               aria-label="Previous Spot"
               title="Prev Spot"
+              data-i18n-aria-label="prevSpot"
+              data-i18n-title="prevSpot"
             >‹</button>
             <button
               type="button"
@@ -1516,6 +1668,8 @@
               class="icon-circle-btn"
               aria-label="Reset Jeju View"
               title="Reset Jeju View"
+              data-i18n-aria-label="resetMap"
+              data-i18n-title="resetMap"
             >↺</button>
             <button
               type="button"
@@ -1523,6 +1677,8 @@
               class="icon-circle-btn"
               aria-label="Next Spot"
               title="Next Spot"
+              data-i18n-aria-label="nextSpot"
+              data-i18n-title="nextSpot"
             >›</button>
           </div>
           <p id="map-status" class="map-status">Loading curated Jeju spots…</p>
@@ -1533,30 +1689,30 @@
     <!-- NEWS TAB PANEL -->
     <section id="panel-news" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-news">
       <article class="neu-card">
-        <h1 class="page-title">Welcome to Jeju 🍊</h1>
-        <p class="lead-copy">Hi, I'm Summer, a local living in Jeju. I made My Taste Map for anyone living in or visiting Jeju — from locals to exchange students — who misses their favorite places back home. Tell the map what you love, and it will point you to a Jeju spot with the same feeling. No ads, no sponsorships — just hand-picked places.</p>
+        <h1 class="page-title" data-i18n="newsTitle">Welcome to Jeju 🍊</h1>
+        <p class="lead-copy" data-i18n="newsLead">Hi, I'm Summer, a local living in Jeju. I made My Taste Map for anyone living in or visiting Jeju — from locals to exchange students — who misses their favorite places back home. Tell the map what you love, and it will point you to a Jeju spot with the same feeling. No ads, no sponsorships — just hand-picked places.</p>
       </article>
 
-      <section aria-label="How it works">
-        <h2 class="how-title">How it works</h2>
+      <section aria-label="How it works" data-i18n-aria-label="howItWorks">
+        <h2 class="how-title" data-i18n="howItWorks">How it works</h2>
         <div class="steps-grid">
           <div class="step-card">
             <div class="step-number" aria-hidden="true">1</div>
-            <p class="step-text">Tell us a place you loved back home.</p>
+            <p class="step-text" data-i18n="howStep1">Tell us a place you loved back home.</p>
           </div>
           <div class="step-card">
             <div class="step-number" aria-hidden="true">2</div>
-            <p class="step-text">We read its mood and purpose.</p>
+            <p class="step-text" data-i18n="howStep2">We read its mood and purpose.</p>
           </div>
           <div class="step-card">
             <div class="step-number" aria-hidden="true">3</div>
-            <p class="step-text">You get curated Jeju spots with a Google Maps link.</p>
+            <p class="step-text" data-i18n="howStep3">You get curated Jeju spots with a Google Maps link.</p>
           </div>
         </div>
       </section>
 
       <div class="cta-row">
-        <button type="button" id="btn-try-now" class="primary-btn">Try it now</button>
+        <button type="button" id="btn-try-now" class="primary-btn" data-i18n="tryItNow">Try it now</button>
       </div>
     </section>
 
@@ -1569,20 +1725,22 @@
     <section id="panel-festivals" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-festivals">
       <article class="neu-card festivals-hero">
         <div>
-          <h1 class="page-title">Festivals &amp; Events</h1>
-          <p class="lead-copy">Jeju's official festival calendar is run by Visit Jeju. Check what's on during your stay.</p>
+          <h1 class="page-title" data-i18n="festivalsTitle">Festivals &amp; Events</h1>
+          <p class="lead-copy" data-i18n="festivalsLead">Jeju's official festival calendar is run by Visit Jeju. Check what's on during your stay.</p>
         </div>
         <a
           class="large-raised-btn"
           href="https://www.visitjeju.net/en/festival/list?menuId=DOM_700000000010777&cate1cd=cate0000001360#p1&year=2026&month=12&state=all"
           target="_blank"
           rel="noopener noreferrer"
+          data-i18n="festivalsCalendarBtn"
         >Open the official festival calendar ↗</a>
         <a
           class="aux-link"
           href="https://jejunolda.com/"
           target="_blank"
           rel="noopener noreferrer"
+          data-i18n="festivalsNoldaLink"
         >Local arts &amp; culture events (Jeju Nolda) ↗</a>
       </article>
       <div id="festivals-list" class="festivals-grid hidden"></div>
@@ -1603,11 +1761,256 @@
       const ACCESS_TAGS = new Set(["bus_accessible", "english_menu"]);
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-      const LOADING_STEPS = [
-        "Reading your taste…",
-        "Matching curated Jeju spots…",
-        "Building your map…"
-      ];
+      const HTML_LANG_MAP = {
+        en: "en",
+        zh: "zh-CN"
+      };
+
+      const I18N = {
+        en: {
+          pageTitle: "My Taste Map — Curated Jeju Spots",
+          navAriaLabel: "Main sections",
+          langButtonLabel: "Select language",
+          tabHome: "Home",
+          tabNews: "News",
+          tabThemes: "Themes",
+          tabFestivals: "Festivals & Events",
+          heroSubtitle: "Your Favorite Places, Found in Jeju",
+          examplesAriaLabel: "Example prompts",
+          catCafe: "Cafe",
+          catRestaurant: "Restaurant",
+          catWalk: "Walk",
+          catSpot: "Spot",
+          exampleCafePrompt: "A cozy cafe where I can work on my laptop",
+          exampleRestaurantPrompt: "A lively local restaurant to chat with friends",
+          exampleWalkPrompt: "A quiet scenic beach for a walk",
+          searchAriaLabel: "Search curated Jeju spots",
+          inputLabel: "Describe a place you love or paste a Google Maps link",
+          inputPlaceholder: "e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/...",
+          extraPlacePlaceholder: "Place {num}: name, description, or Google Maps link",
+          extraPlaceAriaLabel: "Place {num}",
+          removePlaceAriaLabel: "Remove place {num}",
+          addPlaceBtn: "+ Add another place (up to 3)",
+          savedListHelper: "Saved list share links are supported (experimental, public lists only)",
+          linkPrivacyNotice: "Link cleared for privacy. Paste it again to retry.",
+          filtersAriaLabel: "Optional accessibility filters",
+          filterBus: "🚌 Bus Accessible",
+          filterEnglish: "🇬🇧 English Menu",
+          submitBtn: "Find Jeju Spots",
+          loadingStep1: "Reading your taste…",
+          loadingStep2: "Matching curated Jeju spots…",
+          loadingStep3: "Building your map…",
+          lowMatchBanner: "No close match yet — here's the nearest curated spot.",
+          emptyWithFilters: "No spot matches these filters. Try turning one off.",
+          emptyNoMatch: "No close match in my curated map yet.",
+          importedPartialWithTitle: "Imported {count} of {total} places from your saved list \"{title}\" (experimental)",
+          importedAllWithTitle: "Imported {count} places from your saved list \"{title}\" (experimental)",
+          importedPartialNoTitle: "Imported {count} of {total} places from your saved list (experimental)",
+          importedAllNoTitle: "Imported {count} places from your saved list (experimental)",
+          combinedTasteTitle: "Your combined taste",
+          placeFallback: "Place",
+          skippedClassify: "skipped (couldn't classify)",
+          topMatch: "Top match",
+          alsoConsider: "Also consider",
+          whyItFits: "Why it fits",
+          openInMaps: "Open in Google Maps ↗",
+          curatedSpotFallback: "Curated Spot",
+          visitedMonthYear: "Visited {month} {year}",
+          visitedFallback: "Visited {date}",
+          beyondMapTitle: "Beyond my map",
+          beyondMapSubtitle: "Found on the web — not personally visited",
+          beyondLoading: "Searching the web for similar places…",
+          webSpotFallback: "Web Spot",
+          searchSuggestionsTitle: "Search suggestions",
+          sourcesLabel: "Sources:",
+          manualWebSearchBtn: "Not what you're looking for? Search the web",
+          beyondUnavailable: "Web search is unavailable right now.",
+          beyondRateLimit: "Web search is resting for today. Try again tomorrow.",
+          beyondTimeout: "The web search request timed out.",
+          beyondFailed: "Failed to scout web places at this time.",
+          mapAsideAriaLabel: "Curated Jeju map",
+          mapEyebrow: "CURATED JEJU MAP",
+          mapTitle: "Explore Local Spots",
+          mapRegionAriaLabel: "Interactive map of curated Jeju spots",
+          prevSpot: "Previous Spot",
+          resetMap: "Reset Jeju View",
+          nextSpot: "Next Spot",
+          mapLoading: "Loading curated Jeju spots…",
+          mapStatusCount: "{count} curated Jeju spots on map",
+          mapStatusTheme: "Showing {count} highlighted theme spots",
+          mapLibError: "Map library could not be loaded.",
+          mapNoCoords: "No spots with map coordinates available.",
+          mapLoadError: "Unable to load curated spots for the map.",
+          newsTitle: "Welcome to Jeju 🍊",
+          newsLead: "Hi, I'm Summer, a local living in Jeju. I made My Taste Map for anyone living in or visiting Jeju — from locals to exchange students — who misses their favorite places back home. Tell the map what you love, and it will point you to a Jeju spot with the same feeling. No ads, no sponsorships — just hand-picked places.",
+          howItWorks: "How it works",
+          howStep1: "Tell us a place you loved back home.",
+          howStep2: "We read its mood and purpose.",
+          howStep3: "You get curated Jeju spots with a Google Maps link.",
+          tryItNow: "Try it now",
+          showOnMap: "Show on map",
+          openRouteInMaps: "Open route in Google Maps ↗",
+          festivalsTitle: "Festivals & Events",
+          festivalsLead: "Jeju's official festival calendar is run by Visit Jeju. Check what's on during your stay.",
+          festivalsCalendarBtn: "Open the official festival calendar ↗",
+          festivalsNoldaLink: "Local arts & culture events (Jeju Nolda) ↗",
+          eventDetails: "Event details ↗",
+          jejuEventFallback: "Jeju Event",
+          errEmptyInput: "Please enter a place name, Google Maps link, or a short description.",
+          errMaxPlaces: "You can enter up to 3 places at a time.",
+          errLinkTooLong: "Links must be within 600 characters.",
+          errDescTooLong: "Descriptions must be within 200 characters.",
+          errTotalTooLong: "Total input must be within 1200 characters.",
+          errSavedListUnreadable: "I couldn't read this saved list. It may be private or unsupported. Please paste up to 3 place links or names instead.",
+          errParseResponse: "Unable to read server response (HTTP {status}). Please try again.",
+          errGenericHttp: "Something went wrong (HTTP {status}). Please try again.",
+          errServerInternal: "An internal error occurred while processing your request. Please try again.",
+          errTimeout: "The request timed out. Please try again.",
+          errNetwork: "Network error. Please check your connection and try again.",
+          tag_quiet: "quiet",
+          tag_cozy: "cozy",
+          tag_lively: "lively",
+          tag_scenic: "scenic",
+          tag_work_study: "work/study",
+          tag_solo_dining: "solo dining",
+          tag_walking: "walking",
+          tag_chatting: "chatting",
+          tag_bus_accessible: "bus accessible",
+          tag_english_menu: "english menu"
+        },
+        zh: {
+          pageTitle: "My Taste Map — 济州精选地图",
+          navAriaLabel: "主导航",
+          langButtonLabel: "选择语言",
+          tabHome: "首页",
+          tabNews: "资讯",
+          tabThemes: "主题路线",
+          tabFestivals: "节庆活动",
+          heroSubtitle: "在济州岛，遇见你钟爱的同款好去处",
+          examplesAriaLabel: "示例提示",
+          catCafe: "咖啡馆",
+          catRestaurant: "餐厅",
+          catWalk: "散步",
+          catSpot: "地点",
+          exampleCafePrompt: "一家可以带笔记本电脑办公的温馨咖啡馆",
+          exampleRestaurantPrompt: "一家适合和朋友聊天聚会的热闹本地餐厅",
+          exampleWalkPrompt: "一处适合散步、风景优美的安静海滩",
+          searchAriaLabel: "搜索济州精选地点",
+          inputLabel: "描述你喜欢的去处，或粘贴 Google 地图链接",
+          inputPlaceholder: "例如：一家可以带笔记本电脑办公的温馨咖啡馆，或 https://maps.app.goo.gl/...",
+          extraPlacePlaceholder: "地点 {num}：名称、描述或 Google 地图链接",
+          extraPlaceAriaLabel: "地点 {num}",
+          removePlaceAriaLabel: "移除地点 {num}",
+          addPlaceBtn: "+ 添加其他地点（最多 3 个）",
+          savedListHelper: "支持粘贴 Google 地图收藏清单分享链接（实验性功能，仅限公开清单）",
+          linkPrivacyNotice: "出于隐私保护已清空链接，如需重试请重新粘贴。",
+          filtersAriaLabel: "可选便利筛选",
+          filterBus: "🚌 公交可达",
+          filterEnglish: "🇬🇧 提供英文菜单",
+          submitBtn: "探索济州好去处",
+          loadingStep1: "正在解读你的偏好…",
+          loadingStep2: "正在匹配济州精选地点…",
+          loadingStep3: "正在生成你的专属地图…",
+          lowMatchBanner: "暂未找到完全匹配的地点 — 以下是最接近的精选去处。",
+          emptyWithFilters: "没有符合当前筛选条件的地点，请尝试关闭部分筛选。",
+          emptyNoMatch: "精选地图中暂未找到高度匹配的地点。",
+          importedPartialWithTitle: "已从你的收藏清单“{title}”导入 {count}/{total} 个地点（实验性功能）",
+          importedAllWithTitle: "已从你的收藏清单“{title}”导入 {count} 个地点（实验性功能）",
+          importedPartialNoTitle: "已从你的收藏清单导入 {count}/{total} 个地点（实验性功能）",
+          importedAllNoTitle: "已从你的收藏清单导入 {count} 个地点（实验性功能）",
+          combinedTasteTitle: "你的综合偏好",
+          placeFallback: "地点",
+          skippedClassify: "已跳过（无法分类）",
+          topMatch: "最佳匹配",
+          alsoConsider: "备选推荐",
+          whyItFits: "推荐理由",
+          openInMaps: "在 Google 地图中打开 ↗",
+          curatedSpotFallback: "精选地点",
+          visitedMonthYear: "{year}年{month}月探访",
+          visitedFallback: "探访于 {date}",
+          beyondMapTitle: "地图之外的发现",
+          beyondMapSubtitle: "来自网络搜索 — 尚未亲自探访",
+          beyondLoading: "正在全网搜索相似地点…",
+          webSpotFallback: "网络发现地点",
+          searchSuggestionsTitle: "搜索建议",
+          sourcesLabel: "信息来源：",
+          manualWebSearchBtn: "没找到心仪的？去网上搜搜看",
+          beyondUnavailable: "网络搜索暂时不可用。",
+          beyondRateLimit: "今日网络搜索次数已用完，请明天再试。",
+          beyondTimeout: "网络搜索请求超时，请稍后再试。",
+          beyondFailed: "暂时无法从网络获取推荐地点。",
+          mapAsideAriaLabel: "济州精选地图",
+          mapEyebrow: "济州精选地图",
+          mapTitle: "探索本地好去处",
+          mapRegionAriaLabel: "济州精选地点交互地图",
+          prevSpot: "上一个地点",
+          resetMap: "重置济州全览",
+          nextSpot: "下一个地点",
+          mapLoading: "正在加载济州精选地点…",
+          mapStatusCount: "地图上共有 {count} 个济州精选地点",
+          mapStatusTheme: "正在高亮显示 {count} 个主题路线地点",
+          mapLibError: "地图组件加载失败。",
+          mapNoCoords: "暂无包含地图坐标的地点。",
+          mapLoadError: "无法加载地图上的精选地点。",
+          newsTitle: "欢迎来到济州岛 🍊",
+          newsLead: "你好，我是住在济州岛的本地人 Summer。我制作了 My Taste Map，希望帮助所有在济州生活或旅行的人——无论是本地居民还是交换生——在这里找到像家乡心仪去处一样的地方。告诉地图你喜欢的氛围，它会为你推荐同样感觉的济州好去处。无广告、无赞助，全凭亲身精选。",
+          howItWorks: "使用方法",
+          howStep1: "告诉我们你在家乡喜欢的地点。",
+          howStep2: "我们为你解析它的氛围与到访目的。",
+          howStep3: "获取精选济州好去处及 Google 地图链接。",
+          tryItNow: "立即体验",
+          showOnMap: "在地图上查看",
+          openRouteInMaps: "在 Google 地图中打开路线 ↗",
+          festivalsTitle: "节庆活动",
+          festivalsLead: "济州官方节庆日历由 Visit Jeju 维护，随时查看你停留期间的精彩活动。",
+          festivalsCalendarBtn: "打开官方节庆日历 ↗",
+          festivalsNoldaLink: "本地文化艺术活动（Jeju Nolda）↗",
+          eventDetails: "活动详情 ↗",
+          jejuEventFallback: "济州活动",
+          errEmptyInput: "请输入地点名称、Google 地图链接或简短描述。",
+          errMaxPlaces: "一次最多输入 3 个地点。",
+          errLinkTooLong: "链接长度不能超过 600 个字符。",
+          errDescTooLong: "描述长度不能超过 200 个字符。",
+          errTotalTooLong: "总输入长度不能超过 1200 个字符。",
+          errSavedListUnreadable: "无法读取该收藏清单，可能是私密清单或暂不支持的格式。请改为粘贴最多 3 个地点链接或名称。",
+          errParseResponse: "无法读取服务器响应（HTTP {status}），请重试。",
+          errGenericHttp: "发生错误（HTTP {status}），请重试。",
+          errServerInternal: "处理请求时发生内部错误，请重试。",
+          errTimeout: "请求超时，请重试。",
+          errNetwork: "网络错误，请检查网络连接后重试。",
+          tag_quiet: "安静",
+          tag_cozy: "温馨",
+          tag_lively: "热闹",
+          tag_scenic: "风景优美",
+          tag_work_study: "办公/学习",
+          tag_solo_dining: "一人食",
+          tag_walking: "散步",
+          tag_chatting: "聊天聚会",
+          tag_bus_accessible: "公交可达",
+          tag_english_menu: "提供英文菜单"
+        }
+      };
+
+      // Selected language stored in memory only (no storage, cookies, or URL)
+      let currentLang = "en";
+
+      function t(key, params) {
+        const dict = I18N[currentLang] || I18N.en;
+        let text = Object.prototype.hasOwnProperty.call(dict, key)
+          ? dict[key]
+          : (Object.prototype.hasOwnProperty.call(I18N.en, key) ? I18N.en[key] : key);
+        if (params && typeof params === "object") {
+          Object.keys(params).forEach((paramKey) => {
+            text = text.replace(new RegExp(`\\{${paramKey}\\}`, "g"), String(params[paramKey]));
+          });
+        }
+        return text;
+      }
+
+      function getLoadingSteps() {
+        return [t("loadingStep1"), t("loadingStep2"), t("loadingStep3")];
+      }
+
       const CLIENT_TIMEOUT_MS = 50000;
       const LOADING_STEP_MS = 5000;
 
@@ -1628,8 +2031,12 @@
 
       const FESTIVALS = [];
 
-      // Navigation elements
+      // Navigation & Language elements
       const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
+      const langSwitcher = document.getElementById("lang-switcher");
+      const btnLangToggle = document.getElementById("btn-lang-toggle");
+      const langMenu = document.getElementById("lang-menu");
+      const langOptions = Array.from(document.querySelectorAll(".lang-option"));
       const panels = {
         home: document.getElementById("panel-home"),
         news: document.getElementById("panel-news"),
@@ -1690,7 +2097,14 @@
 
       // State
       let loadingTimerId = null;
+      let currentLoadingStepIdx = 0;
       let isSubmitting = false;
+      let lastRecommendData = null;
+      let lastRecommendHadActiveFilter = false;
+      let lastErrorState = null;
+      let lastBeyondData = null;
+      let lastBeyondNoticeState = null;
+      let mapStatusState = { type: "loading" };
 
       // Map & spots state
       let map = null;
@@ -1730,7 +2144,22 @@
         return "access";
       }
 
+      function formatCategoryLabel(category) {
+        const key = String(category || "").trim().toLowerCase();
+        if (key === "cafe") return t("catCafe");
+        if (key === "restaurant") return t("catRestaurant");
+        if (key === "walk") return t("catWalk");
+        if (!key || key === "spot") return t("catSpot");
+        return String(category);
+      }
+
       function formatTagLabel(tag) {
+        const normalized = String(tag || "").trim().toLowerCase().replace(/\s+/g, "_");
+        const key = `tag_${normalized}`;
+        const dict = I18N[currentLang] || I18N.en;
+        if (Object.prototype.hasOwnProperty.call(dict, key)) {
+          return dict[key];
+        }
         return String(tag || "").replace(/_/g, " ");
       }
 
@@ -1742,12 +2171,14 @@
         const match = /^(\d{4})-(\d{2})$/.exec(trimmed);
         if (match) {
           const year = match[1];
-          const monthIdx = parseInt(match[2], 10) - 1;
+          const monthNum = parseInt(match[2], 10);
+          const monthIdx = monthNum - 1;
           if (monthIdx >= 0 && monthIdx < 12) {
-            return `Visited ${MONTH_NAMES[monthIdx]} ${year}`;
+            const monthDisplay = currentLang === "zh" ? String(monthNum) : MONTH_NAMES[monthIdx];
+            return t("visitedMonthYear", { month: monthDisplay, year });
           }
         }
-        return `Visited ${trimmed}`;
+        return t("visitedFallback", { date: trimmed });
       }
 
       function isValidCoord(spot) {
@@ -1839,11 +2270,11 @@
           const input = row.querySelector(".extra-place-input");
           const removeBtn = row.querySelector(".remove-place-btn");
           if (input) {
-            input.placeholder = `Place ${placeNum}: name, description, or Google Maps link`;
-            input.setAttribute("aria-label", `Place ${placeNum}`);
+            input.placeholder = t("extraPlacePlaceholder", { num: placeNum });
+            input.setAttribute("aria-label", t("extraPlaceAriaLabel", { num: placeNum }));
           }
           if (removeBtn) {
-            removeBtn.setAttribute("aria-label", `Remove place ${placeNum}`);
+            removeBtn.setAttribute("aria-label", t("removePlaceAriaLabel", { num: placeNum }));
           }
         });
         if (rows.length >= 2) {
@@ -1894,7 +2325,8 @@
       exampleCards.forEach((card) => {
         card.addEventListener("click", () => {
           linkPrivacyNotice.classList.add("hidden");
-          const text = card.getAttribute("data-example") || "";
+          const key = card.getAttribute("data-example-key") || "";
+          const text = key ? t(key) : "";
           exampleCards.forEach((other) => other.setAttribute("aria-pressed", "false"));
           card.setAttribute("aria-pressed", "true");
           queryInput.value = text;
@@ -1908,7 +2340,8 @@
         updateCharCounter();
         const current = queryInput.value;
         exampleCards.forEach((card) => {
-          const matches = (card.getAttribute("data-example") || "") === current;
+          const key = card.getAttribute("data-example-key") || "";
+          const matches = Boolean(key) && t(key) === current;
           card.setAttribute("aria-pressed", matches ? "true" : "false");
         });
       });
@@ -1975,19 +2408,19 @@
 
         const badge = document.createElement("span");
         badge.className = isTopMatch ? "spot-badge" : "spot-badge secondary";
-        badge.textContent = isTopMatch ? "Top match" : "Also consider";
+        badge.textContent = isTopMatch ? t("topMatch") : t("alsoConsider");
         header.appendChild(badge);
 
         const categoryEl = document.createElement("span");
         categoryEl.className = "spot-category";
-        const catText = spot.category ? String(spot.category) : "spot";
-        categoryEl.textContent = `${getCategoryEmoji(catText)} ${catText}`;
+        const catKey = spot.category ? String(spot.category) : "spot";
+        categoryEl.textContent = `${getCategoryEmoji(catKey)} ${formatCategoryLabel(catKey)}`;
         header.appendChild(categoryEl);
         card.appendChild(header);
 
         const nameEl = document.createElement("h3");
         nameEl.className = "spot-name";
-        const nameEn = spot.name_en ? String(spot.name_en) : "Curated Spot";
+        const nameEn = spot.name_en ? String(spot.name_en) : t("curatedSpotFallback");
         const nameKo = spot.name_ko ? ` (${String(spot.name_ko)})` : "";
         nameEl.textContent = `${nameEn}${nameKo}`;
         card.appendChild(nameEl);
@@ -2032,7 +2465,7 @@
             link.href = safeUrl;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            link.textContent = "Open in Google Maps ↗";
+            link.textContent = t("openInMaps");
             footer.appendChild(link);
           }
 
@@ -2084,6 +2517,10 @@
         }
         isWebPicksActive = false;
         currentTasteProfile = null;
+        lastRecommendData = null;
+        lastErrorState = null;
+        lastBeyondData = null;
+        lastBeyondNoticeState = null;
 
         errorCard.classList.add("hidden");
         errorCard.textContent = "";
@@ -2126,14 +2563,16 @@
         resultsArea.classList.remove("hidden");
         resetResultViews();
 
-        let stepIdx = 0;
-        loadingText.textContent = LOADING_STEPS[0];
+        currentLoadingStepIdx = 0;
+        const steps = getLoadingSteps();
+        loadingText.textContent = steps[0];
         loadingCard.classList.remove("hidden");
 
         clearInterval(loadingTimerId);
         loadingTimerId = setInterval(() => {
-          stepIdx = (stepIdx + 1) % LOADING_STEPS.length;
-          loadingText.textContent = LOADING_STEPS[stepIdx];
+          const currentSteps = getLoadingSteps();
+          currentLoadingStepIdx = (currentLoadingStepIdx + 1) % currentSteps.length;
+          loadingText.textContent = currentSteps[currentLoadingStepIdx];
         }, LOADING_STEP_MS);
       }
 
@@ -2150,11 +2589,70 @@
         loadingCard.classList.add("hidden");
       }
 
-      function renderError(message) {
+      function resolveErrorText(errorState) {
+        if (!errorState) return "";
+        if (errorState.key) {
+          return t(errorState.key, errorState.params);
+        }
+        return errorState.raw || "";
+      }
+
+      function renderError(errorStateOrMessage) {
         resultsArea.classList.remove("hidden");
         resetResultViews();
-        errorCard.textContent = message;
+        if (typeof errorStateOrMessage === "string") {
+          lastErrorState = { raw: errorStateOrMessage };
+        } else {
+          lastErrorState = errorStateOrMessage;
+        }
+        errorCard.textContent = resolveErrorText(lastErrorState);
         errorCard.classList.remove("hidden");
+      }
+
+      function mapRecommendServerError(statusCode, rawMessage) {
+        const msg = typeof rawMessage === "string" ? rawMessage.trim() : "";
+        if (msg.includes("couldn't read this saved list")) {
+          return { key: "errSavedListUnreadable" };
+        }
+        if (msg.includes("up to 3 places")) {
+          return { key: "errMaxPlaces" };
+        }
+        if (msg.includes("within 600 characters")) {
+          return { key: "errLinkTooLong" };
+        }
+        if (msg.includes("within 200 characters")) {
+          return { key: "errDescTooLong" };
+        }
+        if (msg.includes("within 1200 characters")) {
+          return { key: "errTotalTooLong" };
+        }
+        if (msg.includes("Please enter at least one") || msg.includes("Please enter a place name")) {
+          return { key: "errEmptyInput" };
+        }
+        if (statusCode === 504 || msg.toLowerCase().includes("timed out")) {
+          return { key: "errTimeout" };
+        }
+        if (statusCode >= 500) {
+          return { key: "errServerInternal" };
+        }
+        if (msg) {
+          return { raw: msg };
+        }
+        return { key: "errGenericHttp", params: { status: statusCode } };
+      }
+
+      function mapWebPicksServerError(statusCode, rawMessage) {
+        const msg = typeof rawMessage === "string" ? rawMessage.trim() : "";
+        if (statusCode === 429 || msg.includes("resting for today")) {
+          return { key: "beyondRateLimit" };
+        }
+        if (statusCode === 504 || msg.toLowerCase().includes("timed out")) {
+          return { key: "beyondTimeout" };
+        }
+        if (statusCode === 502 || msg.includes("Failed to scout")) {
+          return { key: "beyondFailed" };
+        }
+        return { key: "beyondUnavailable" };
       }
 
       function renderWhyParagraphs(replyText) {
@@ -2170,21 +2668,24 @@
         whyCard.classList.remove("hidden");
       }
 
-      function showBeyondUnavailable(message) {
+      function showBeyondUnavailable(noticeStateOrKey) {
         beyondLoading.classList.add("hidden");
         beyondContent.classList.add("hidden");
-        beyondNotice.textContent = message || "Web search is unavailable right now.";
+        lastBeyondData = null;
+        if (typeof noticeStateOrKey === "string") {
+          lastBeyondNoticeState = { key: noticeStateOrKey };
+        } else if (noticeStateOrKey && typeof noticeStateOrKey === "object") {
+          lastBeyondNoticeState = noticeStateOrKey;
+        } else {
+          lastBeyondNoticeState = { key: "beyondUnavailable" };
+        }
+        beyondNotice.textContent = resolveErrorText(lastBeyondNoticeState);
         beyondNotice.classList.remove("hidden");
         beyondMapSection.classList.remove("hidden");
       }
 
-      function renderBeyondPicks(data) {
-        beyondNotice.classList.add("hidden");
+      function renderBeyondPicksGrid(picks) {
         beyondPicksGrid.replaceChildren();
-        beyondSuggestionsContainer.replaceChildren();
-        beyondSourcesList.replaceChildren();
-
-        const picks = Array.isArray(data.picks) ? data.picks : [];
         picks.forEach((pick) => {
           const card = document.createElement("article");
           card.className = "spot-card also-card web-card";
@@ -2194,7 +2695,7 @@
 
           const badge = document.createElement("span");
           badge.className = "spot-badge web-badge";
-          badge.textContent = "Found on the web — not personally visited";
+          badge.textContent = t("beyondMapSubtitle");
           header.appendChild(badge);
 
           if (pick.area) {
@@ -2207,7 +2708,7 @@
 
           const nameEl = document.createElement("h3");
           nameEl.className = "spot-name";
-          const nameEn = pick.name_en ? String(pick.name_en) : "Web Spot";
+          const nameEn = pick.name_en ? String(pick.name_en) : t("webSpotFallback");
           const nameKo = pick.name_ko ? ` (${String(pick.name_ko)})` : "";
           nameEl.textContent = `${nameEn}${nameKo}`;
           card.appendChild(nameEl);
@@ -2229,7 +2730,7 @@
             link.href = safeUrl;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            link.textContent = "Open in Google Maps ↗";
+            link.textContent = t("openInMaps");
             footer.appendChild(link);
 
             card.appendChild(footer);
@@ -2237,13 +2738,24 @@
 
           beyondPicksGrid.appendChild(card);
         });
+      }
 
-        // Search suggestions iframe
+      function renderBeyondPicks(data) {
+        lastBeyondData = data;
+        lastBeyondNoticeState = null;
+        beyondNotice.classList.add("hidden");
+        beyondSuggestionsContainer.replaceChildren();
+        beyondSourcesList.replaceChildren();
+
+        const picks = Array.isArray(data.picks) ? data.picks : [];
+        renderBeyondPicksGrid(picks);
+
+        // Search suggestions iframe (never modified)
         if (typeof data.search_suggestions_html === "string" && data.search_suggestions_html.trim()) {
           const iframe = document.createElement("iframe");
           iframe.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
           iframe.srcdoc = data.search_suggestions_html;
-          iframe.title = "Search suggestions";
+          iframe.title = t("searchSuggestionsTitle");
           beyondSuggestionsContainer.appendChild(iframe);
           beyondSuggestionsContainer.classList.remove("hidden");
         } else {
@@ -2308,7 +2820,7 @@
           const response = await fetch("/api/web-picks", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ profile: validProfile }),
+            body: JSON.stringify({ profile: validProfile, lang: currentLang }),
             signal: beyondAbortController.signal
           });
 
@@ -2316,20 +2828,20 @@
           try {
             data = await response.json();
           } catch (_parseErr) {
-            showBeyondUnavailable("Web search is unavailable right now.");
+            showBeyondUnavailable({ key: "beyondUnavailable" });
             return;
           }
 
           if (response.ok && data && data.status === "ok" && Array.isArray(data.picks) && data.picks.length > 0) {
             renderBeyondPicks(data);
           } else {
-            const msg = (data && typeof data.message === "string" && data.message.trim())
+            const rawMsg = (data && typeof data.message === "string" && data.message.trim())
               ? data.message
-              : "Web search is unavailable right now.";
-            showBeyondUnavailable(msg);
+              : "";
+            showBeyondUnavailable(mapWebPicksServerError(response.status, rawMsg));
           }
         } catch (_err) {
-          showBeyondUnavailable("Web search is unavailable right now.");
+          showBeyondUnavailable({ key: "beyondUnavailable" });
         } finally {
           if (beyondTimeoutId) {
             clearTimeout(beyondTimeoutId);
@@ -2354,7 +2866,7 @@
         if (cat && cat !== "all") {
           const catChip = document.createElement("span");
           catChip.className = "tag-chip access";
-          catChip.textContent = `${getCategoryEmoji(cat)} ${cat}`;
+          catChip.textContent = `${getCategoryEmoji(cat)} ${formatCategoryLabel(cat)}`;
           combinedTagsRow.appendChild(catChip);
         }
 
@@ -2381,13 +2893,13 @@
 
           const nameSpan = document.createElement("span");
           nameSpan.className = "combined-place-name";
-          nameSpan.textContent = place.name ? String(place.name) : "Place";
+          nameSpan.textContent = place.name ? String(place.name) : t("placeFallback");
           row.appendChild(nameSpan);
 
           if (place.skipped === true) {
             const skipSpan = document.createElement("span");
             skipSpan.className = "combined-place-skipped";
-            skipSpan.textContent = "skipped (couldn't classify)";
+            skipSpan.textContent = t("skippedClassify");
             row.appendChild(skipSpan);
           } else {
             const pMoods = Array.isArray(place.mood_tags) ? place.mood_tags : [];
@@ -2412,50 +2924,56 @@
         combinedTasteCard.classList.remove("hidden");
       }
 
-      function renderSuccess(data) {
-        resultsArea.classList.remove("hidden");
-        resetResultViews();
+      function renderImportedListNotice(importedList) {
+        if (
+          importedList &&
+          typeof importedList.count === "number" &&
+          importedList.count > 0
+        ) {
+          const count = importedList.count;
+          const total = typeof importedList.total === "number" ? importedList.total : count;
+          const listTitle = typeof importedList.title === "string"
+            ? importedList.title.trim()
+            : "";
+          if (total > count) {
+            importedListNotice.textContent = listTitle
+              ? t("importedPartialWithTitle", { count, total, title: listTitle })
+              : t("importedPartialNoTitle", { count, total });
+          } else {
+            importedListNotice.textContent = listTitle
+              ? t("importedAllWithTitle", { count, title: listTitle })
+              : t("importedAllNoTitle", { count });
+          }
+          importedListNotice.classList.remove("hidden");
+        } else {
+          importedListNotice.classList.add("hidden");
+          importedListNotice.textContent = "";
+        }
+      }
 
+      function renderRecommendCards(data, hasActiveFilter, shouldFocusMap) {
         const replyText = typeof data.reply_text === "string" ? data.reply_text : "";
         const spots = Array.isArray(data.spots) ? data.spots : [];
-        currentTasteProfile = getValidProfile(data.combined_profile || data.profile);
 
-        if (
-          data.imported_list &&
-          typeof data.imported_list.count === "number" &&
-          data.imported_list.count > 0
-        ) {
-          const count = data.imported_list.count;
-          const total = typeof data.imported_list.total === "number" ? data.imported_list.total : count;
-          const listTitle = typeof data.imported_list.title === "string"
-            ? data.imported_list.title.trim()
-            : "";
-          const countPhrase = total > count
-            ? `Imported ${count} of ${total} places`
-            : `Imported ${count} places`;
-          importedListNotice.textContent = listTitle
-            ? `${countPhrase} from your saved list "${listTitle}" (experimental)`
-            : `${countPhrase} from your saved list (experimental)`;
-          importedListNotice.classList.remove("hidden");
-        }
-
+        renderImportedListNotice(data.imported_list);
         renderCombinedTaste(data.combined_profile, data.place_profiles);
-
-        const hasActiveFilter = (chipBus.getAttribute("aria-pressed") === "true") ||
-                                (chipEnglish.getAttribute("aria-pressed") === "true");
 
         if (data.low_match === true) {
           lowMatchBanner.classList.remove("hidden");
+        } else {
+          lowMatchBanner.classList.add("hidden");
         }
 
+        topMatchContainer.replaceChildren();
+        alsoGrid.replaceChildren();
+
         if (spots.length === 0) {
-          if (hasActiveFilter) {
-            emptyCard.textContent = "No spot matches these filters. Try turning one off.";
-          } else {
-            emptyCard.textContent = "No close match in my curated map yet.";
-          }
+          topMatchContainer.classList.add("hidden");
+          alsoSection.classList.add("hidden");
+          emptyCard.textContent = hasActiveFilter ? t("emptyWithFilters") : t("emptyNoMatch");
           emptyCard.classList.remove("hidden");
         } else {
+          emptyCard.classList.add("hidden");
           const topIdx = pickTopMatchIndex(spots, replyText);
           const topSpot = spots[topIdx];
           const otherSpots = spots.filter((_, idx) => idx !== topIdx);
@@ -2468,13 +2986,30 @@
               alsoGrid.appendChild(createSpotCardElement(spot, false));
             });
             alsoSection.classList.remove("hidden");
+          } else {
+            alsoSection.classList.add("hidden");
           }
 
-          if (topSpot && topSpot.id) {
+          if (shouldFocusMap && topSpot && topSpot.id) {
             focusSpotOnMapById(String(topSpot.id));
           }
         }
+      }
 
+      function renderSuccess(data) {
+        resultsArea.classList.remove("hidden");
+        resetResultViews();
+
+        const replyText = typeof data.reply_text === "string" ? data.reply_text : "";
+        const spots = Array.isArray(data.spots) ? data.spots : [];
+        currentTasteProfile = getValidProfile(data.combined_profile || data.profile);
+
+        const hasActiveFilter = (chipBus.getAttribute("aria-pressed") === "true") ||
+                                (chipEnglish.getAttribute("aria-pressed") === "true");
+        lastRecommendData = data;
+        lastRecommendHadActiveFilter = hasActiveFilter;
+
+        renderRecommendCards(data, hasActiveFilter, true);
         renderWhyParagraphs(replyText);
 
         const shouldAutoFetchWeb = (data.needs_web === true || spots.length === 0);
@@ -2498,7 +3033,7 @@
           .filter(Boolean);
 
         if (placesSnapshot.length === 0) {
-          renderError("Please enter a place name, Google Maps link, or a short description.");
+          renderError({ key: "errEmptyInput" });
           return;
         }
 
@@ -2516,37 +3051,37 @@
           const rawPlace = placesSnapshot[0];
           const isUrl = rawPlace.startsWith("http://") || rawPlace.startsWith("https://");
           if (isUrl && rawPlace.length > 600) {
-            renderError("Links must be within 600 characters.");
+            renderError({ key: "errLinkTooLong" });
             return;
           } else if (!isUrl && rawPlace.length > 200) {
-            renderError("Descriptions must be within 200 characters.");
+            renderError({ key: "errDescTooLong" });
             return;
           }
           const finalQuery = filterText ? `${rawPlace} ${filterText}` : rawPlace;
           if (finalQuery.length > 1200) {
-            renderError("Total input must be within 1200 characters.");
+            renderError({ key: "errTotalTooLong" });
             return;
           }
-          requestBody = { query: finalQuery };
+          requestBody = { query: finalQuery, lang: currentLang };
         } else {
           for (const p of placesSnapshot) {
             const isUrl = p.startsWith("http://") || p.startsWith("https://");
             if (isUrl && p.length > 600) {
-              renderError("Links must be within 600 characters.");
+              renderError({ key: "errLinkTooLong" });
               return;
             } else if (!isUrl && p.length > 200) {
-              renderError("Descriptions must be within 200 characters.");
+              renderError({ key: "errDescTooLong" });
               return;
             }
           }
           const totalLen = placesSnapshot.reduce((sum, p) => sum + p.length, 0) + filterText.length;
           if (totalLen > 1200) {
-            renderError("Total input must be within 1200 characters.");
+            renderError({ key: "errTotalTooLong" });
             return;
           }
           requestBody = filterText
-            ? { places: placesSnapshot, query: filterText }
-            : { places: placesSnapshot };
+            ? { places: placesSnapshot, query: filterText, lang: currentLang }
+            : { places: placesSnapshot, lang: currentLang };
         }
 
         let linkCleared = false;
@@ -2579,23 +3114,23 @@
           try {
             data = await response.json();
           } catch (_parseErr) {
-            renderError(`Unable to read server response (HTTP ${response.status}). Please try again.`);
+            renderError({ key: "errParseResponse", params: { status: response.status } });
             return;
           }
 
           if (data && data.status === "ok" && response.ok) {
             renderSuccess(data);
           } else {
-            const errMsg = (data && typeof data.reply_text === "string" && data.reply_text.trim())
+            const rawErrMsg = (data && typeof data.reply_text === "string" && data.reply_text.trim())
               ? data.reply_text
-              : `Something went wrong (HTTP ${response.status}). Please try again.`;
-            renderError(errMsg);
+              : "";
+            renderError(mapRecommendServerError(response.status, rawErrMsg));
           }
         } catch (err) {
           if (err && err.name === "AbortError") {
-            renderError("The request timed out after 50 seconds. Please try again.");
+            renderError({ key: "errTimeout" });
           } else {
-            renderError("Network error. Please check your connection and try again.");
+            renderError({ key: "errNetwork" });
           }
         } finally {
           placesSnapshot = null;
@@ -2711,7 +3246,7 @@
           const showOnMapBtn = document.createElement("button");
           showOnMapBtn.type = "button";
           showOnMapBtn.className = "secondary-btn";
-          showOnMapBtn.textContent = "Show on map";
+          showOnMapBtn.textContent = t("showOnMap");
           showOnMapBtn.disabled = mappableThemeSpots.length === 0;
           showOnMapBtn.addEventListener("click", () => {
             const ids = mappableThemeSpots.map((s) => String(s.id));
@@ -2731,7 +3266,7 @@
             routeLink.href = routeUrl;
             routeLink.target = "_blank";
             routeLink.rel = "noopener noreferrer";
-            routeLink.textContent = "Open route in Google Maps ↗";
+            routeLink.textContent = t("openRouteInMaps");
             actions.appendChild(routeLink);
           }
 
@@ -2754,7 +3289,7 @@
           card.className = "festival-card";
 
           const titleEl = document.createElement("h3");
-          titleEl.textContent = item.name ? String(item.name) : "Jeju Event";
+          titleEl.textContent = item.name ? String(item.name) : t("jejuEventFallback");
           card.appendChild(titleEl);
 
           if (item.dates) {
@@ -2778,7 +3313,7 @@
             link.href = safeUrl;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            link.textContent = "Event details ↗";
+            link.textContent = t("eventDetails");
             card.appendChild(link);
           }
 
@@ -2809,7 +3344,7 @@
 
         const title = document.createElement("h3");
         title.className = "popup-title";
-        const nameEn = spot.name_en ? String(spot.name_en) : "Curated Spot";
+        const nameEn = spot.name_en ? String(spot.name_en) : t("curatedSpotFallback");
         const nameKo = spot.name_ko ? ` (${String(spot.name_ko)})` : "";
         title.textContent = `${nameEn}${nameKo}`;
         container.appendChild(title);
@@ -2817,7 +3352,7 @@
         if (spot.category) {
           const cat = document.createElement("p");
           cat.className = "popup-category";
-          cat.textContent = `${getCategoryEmoji(spot.category)} ${spot.category}`;
+          cat.textContent = `${getCategoryEmoji(spot.category)} ${formatCategoryLabel(spot.category)}`;
           container.appendChild(cat);
         }
 
@@ -2835,11 +3370,46 @@
           link.href = safeUrl;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = "Open in Google Maps ↗";
+          link.textContent = t("openInMaps");
           container.appendChild(link);
         }
 
         return container;
+      }
+
+      function renderMapStatus() {
+        switch (mapStatusState.type) {
+          case "single":
+            mapStatus.textContent = `${mapStatusState.index + 1} / ${mappableSpots.length} · ${mapStatusState.name}`;
+            break;
+          case "theme":
+            mapStatus.textContent = t("mapStatusTheme", { count: mapStatusState.count });
+            break;
+          case "count":
+            mapStatus.textContent = t("mapStatusCount", { count: mappableSpots.length });
+            break;
+          case "lib_error":
+            mapStatus.textContent = t("mapLibError");
+            break;
+          case "no_coords":
+            mapStatus.textContent = t("mapNoCoords");
+            break;
+          case "load_error":
+            mapStatus.textContent = t("mapLoadError");
+            break;
+          default:
+            mapStatus.textContent = t("mapLoading");
+        }
+      }
+
+      function refreshMarkerPopups() {
+        markersById.forEach((entry) => {
+          const wasOpen = entry.marker.isPopupOpen();
+          entry.marker.setPopupContent(createPopupElement(entry.spot));
+          if (wasOpen) {
+            entry.marker.openPopup();
+          }
+        });
       }
 
       function setSelectedMarkers(spotIds) {
@@ -2866,13 +3436,20 @@
         if (validIds.length === 1) {
           const entry = markersById.get(validIds[0]);
           currentSpotIndex = entry.index;
-          mapStatus.textContent = `${entry.index + 1} / ${mappableSpots.length} · ${entry.spot.name_en || entry.spot.id}`;
+          mapStatusState = {
+            type: "single",
+            index: entry.index,
+            name: entry.spot.name_en || entry.spot.id
+          };
+          renderMapStatus();
         } else if (validIds.length > 1) {
           currentSpotIndex = -1;
-          mapStatus.textContent = `Showing ${validIds.length} highlighted theme spots`;
+          mapStatusState = { type: "theme", count: validIds.length };
+          renderMapStatus();
         } else {
           currentSpotIndex = -1;
-          mapStatus.textContent = `${mappableSpots.length} curated Jeju spots on map`;
+          mapStatusState = { type: "count" };
+          renderMapStatus();
         }
       }
 
@@ -2935,7 +3512,8 @@
 
       async function initMapAndData() {
         if (typeof L === "undefined") {
-          mapStatus.textContent = "Map library could not be loaded.";
+          mapStatusState = { type: "lib_error" };
+          renderMapStatus();
           updateMapButtonsState();
         } else {
           map = L.map("jeju-map", {
@@ -2982,11 +3560,13 @@
             if (mappableSpots.length > 0) {
               resetJejuView();
             } else {
-              mapStatus.textContent = "No spots with map coordinates available.";
+              mapStatusState = { type: "no_coords" };
+              renderMapStatus();
             }
           }
         } catch (_err) {
-          mapStatus.textContent = "Unable to load curated spots for the map.";
+          mapStatusState = { type: "load_error" };
+          renderMapStatus();
           updateMapButtonsState();
           renderThemesTab();
         }
@@ -3013,6 +3593,101 @@
         loadBeyondWebPicks(currentTasteProfile);
       });
 
+      // --- Language Switcher ---
+      function closeLangMenu() {
+        langMenu.classList.add("hidden");
+        btnLangToggle.setAttribute("aria-expanded", "false");
+      }
+
+      function openLangMenu() {
+        langMenu.classList.remove("hidden");
+        btnLangToggle.setAttribute("aria-expanded", "true");
+      }
+
+      function applyLanguage(lang) {
+        const nextLang = Object.prototype.hasOwnProperty.call(I18N, lang) ? lang : "en";
+        currentLang = nextLang;
+
+        document.documentElement.lang = HTML_LANG_MAP[nextLang] || nextLang;
+        document.title = t("pageTitle");
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (key) el.textContent = t(key);
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (key) el.setAttribute("placeholder", t(key));
+        });
+        document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-aria-label");
+          if (key) el.setAttribute("aria-label", t(key));
+        });
+        document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-title");
+          if (key) el.setAttribute("title", t(key));
+        });
+
+        langOptions.forEach((opt) => {
+          const isSelected = opt.getAttribute("data-lang") === nextLang;
+          opt.setAttribute("aria-checked", isSelected ? "true" : "false");
+        });
+
+        refreshExtraPlaceRows();
+        renderThemesTab();
+        renderFestivalsTab();
+        refreshMarkerPopups();
+        renderMapStatus();
+
+        if (isSubmitting) {
+          const steps = getLoadingSteps();
+          loadingText.textContent = steps[currentLoadingStepIdx % steps.length];
+        }
+        if (lastErrorState && !errorCard.classList.contains("hidden")) {
+          errorCard.textContent = resolveErrorText(lastErrorState);
+        }
+        if (lastRecommendData) {
+          renderRecommendCards(lastRecommendData, lastRecommendHadActiveFilter, false);
+        }
+        if (lastBeyondData && Array.isArray(lastBeyondData.picks)) {
+          renderBeyondPicksGrid(lastBeyondData.picks);
+        }
+        if (lastBeyondNoticeState && !beyondNotice.classList.contains("hidden")) {
+          beyondNotice.textContent = resolveErrorText(lastBeyondNoticeState);
+        }
+      }
+
+      btnLangToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (langMenu.classList.contains("hidden")) {
+          openLangMenu();
+        } else {
+          closeLangMenu();
+        }
+      });
+
+      langOptions.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          const chosen = opt.getAttribute("data-lang") || "en";
+          applyLanguage(chosen);
+          closeLangMenu();
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!langSwitcher.contains(event.target)) {
+          closeLangMenu();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !langMenu.classList.contains("hidden")) {
+          closeLangMenu();
+          btnLangToggle.focus();
+        }
+      });
+
+      applyLanguage(currentLang);
       updateCharCounter();
       renderFestivalsTab();
       activateTab(getTabFromHash());

@@ -60,6 +60,19 @@ VALID_MOODS: frozenset[str] = frozenset({"quiet", "cozy", "lively", "scenic"})
 VALID_PURPOSES: frozenset[str] = frozenset(
     {"work_study", "solo_dining", "walking", "chatting"}
 )
+ALLOWED_LANGS: dict[str, str] = {
+    "en": "English",
+    "zh": "Simplified Chinese",
+}
+
+
+def _resolve_lang(lang: str | None) -> tuple[str, str]:
+    """Resolves a requested language code to (code, language_name), defaulting to English."""
+    if isinstance(lang, str):
+        code = lang.strip().lower()
+        if code in ALLOWED_LANGS:
+            return code, ALLOWED_LANGS[code]
+    return "en", ALLOWED_LANGS["en"]
 
 
 def _check_and_increment_daily_cap() -> bool:
@@ -211,6 +224,7 @@ app = FastAPI(title="My Taste Map", lifespan=lifespan)
 class RecommendRequest(BaseModel):
     query: str = ""
     places: list[str] | None = None
+    lang: str | None = None
 
 
 class WebPicksProfile(BaseModel):
@@ -221,6 +235,7 @@ class WebPicksProfile(BaseModel):
 
 class WebPicksRequest(BaseModel):
     profile: WebPicksProfile | None = None
+    lang: str | None = None
 
 
 @app.get("/")
@@ -491,11 +506,14 @@ async def recommend(payload: RecommendRequest):
     last_combine_result: dict[str, Any] | None = None
     reply_text_parts: list[str] = []
 
+    _, output_lang_name = _resolve_lang(payload.lang)
+    model_message_text = f"{agent_input}\nOutput language: {output_lang_name}"
+
     async def _execute_agent():
         nonlocal last_search_result, last_search_args, last_combine_result
         new_message = types.Content(
             role="user",
-            parts=[types.Part.from_text(text=agent_input)],
+            parts=[types.Part.from_text(text=model_message_text)],
         )
 
         async with aclosing(
@@ -750,10 +768,16 @@ async def web_picks(payload: WebPicksRequest):
             },
         )
 
+    _, output_lang_name = _resolve_lang(payload.lang)
     mood_str = ", ".join(moods_raw)
     purpose_str = ", ".join(purposes_raw)
     scout_category = "all" if cat_raw == "food" else cat_raw
-    prompt_text = f"Taste profile: mood={mood_str}; purpose={purpose_str}; category={scout_category}. Find places in Jeju."
+    prompt_text = (
+        f"Taste profile: mood={mood_str}; purpose={purpose_str}; category={scout_category}. "
+        f"Find places in Jeju.\n"
+        f"Output language for the 'why' field: {output_lang_name}. "
+        f"Keep name_en, name_ko, area, and all JSON keys unchanged."
+    )
 
     user_id = str(uuid.uuid4())
     session_id = str(uuid.uuid4())
