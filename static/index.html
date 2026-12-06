@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Taste Map — Curated Jeju Spots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+  >
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -20,10 +26,14 @@
       --neu-inset: inset 9px 9px 18px var(--shadow-dark), inset -9px -9px 18px var(--shadow-light);
       --neu-inset-sm: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
       --radius: 24px;
-      --text-title: #3F3F46;
-      --text-body: #52525B;
-      --primary: #1F7A8C;
-      --primary-hover: #186270;
+      --text-title: #1F2430;
+      --text-body: #4A5163;
+      --text-placeholder: #5B6275;
+      --primary: #C2410C;
+      --primary-hover: #9A3412;
+      --cat-cafe: #0E7490;
+      --cat-restaurant: #4338CA;
+      --cat-walk: #15803D;
       --pin-accent: #F28C28;
       --chip-mood: #C8E0F4;
       --chip-purpose: #F5E0E8;
@@ -40,10 +50,19 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg);
-      color: var(--text-body);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-      line-height: 1.55;
+      color: var(--text-title);
+      font-family: "Inter", "Noto Sans KR", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+    }
+
+    html[lang="ko"], html[lang="ko"] body {
+      font-family: "Noto Sans KR", "Inter", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    html[lang="zh-CN"], html[lang="zh-CN"] body {
+      font-family: "Noto Sans SC", "Inter", "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     :focus-visible {
@@ -199,14 +218,14 @@
       box-shadow: var(--neu-raised-sm);
       padding: 11px 16px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 600;
       color: var(--text-title);
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
       flex: 1 0 auto;
-      transition: box-shadow 0.16s ease, color 0.16s ease;
+      transition: box-shadow 0.16s ease, color 0.16s ease, background-color 0.16s ease;
     }
 
     .nav-tab:hover {
@@ -214,8 +233,15 @@
     }
 
     .nav-tab[aria-selected="true"] {
-      box-shadow: var(--neu-inset-sm);
-      color: var(--primary);
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 4px 4px 10px rgba(194, 65, 12, 0.28), -3px -3px 8px var(--shadow-light);
+    }
+
+    .nav-tab[aria-selected="true"]:hover {
+      background-color: var(--primary-hover);
+      color: #FFFFFF;
     }
 
     /* Home 2-Column Layout */
@@ -285,10 +311,10 @@
 
     .hero-text h1 {
       margin: 0;
-      font-size: 1.75rem;
-      font-weight: 700;
+      font-size: 1.8rem;
+      font-weight: 800;
       color: var(--text-title);
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       line-height: 1.2;
     }
 
@@ -340,7 +366,26 @@
     .example-card[aria-pressed="true"] {
       box-shadow: var(--neu-inset);
       transform: none;
-      color: var(--primary);
+    }
+
+    .example-card [data-i18n="catCafe"],
+    .example-card [data-i18n="catRestaurant"],
+    .example-card [data-i18n="catWalk"] {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .example-card [data-i18n="catCafe"] {
+      color: var(--cat-cafe);
+    }
+
+    .example-card [data-i18n="catRestaurant"] {
+      color: var(--cat-restaurant);
+    }
+
+    .example-card [data-i18n="catWalk"] {
+      color: var(--cat-walk);
     }
 
     .example-emoji {
@@ -378,7 +423,7 @@
     }
 
     .char-counter {
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       font-weight: 500;
       color: var(--text-body);
     }
@@ -394,13 +439,13 @@
       color: var(--text-title);
       font-family: inherit;
       font-size: 1rem;
-      line-height: 1.5;
+      line-height: 1.6;
       resize: vertical;
     }
 
     .neu-textarea::placeholder {
-      color: var(--text-body);
-      opacity: 0.85;
+      color: var(--text-placeholder);
+      opacity: 1;
     }
 
     .extra-places-container {
@@ -434,8 +479,8 @@
     }
 
     .neu-input::placeholder {
-      color: var(--text-body);
-      opacity: 0.85;
+      color: var(--text-placeholder);
+      opacity: 1;
     }
 
     .neu-input:disabled {
@@ -481,21 +526,23 @@
 
     .add-place-btn {
       appearance: none;
-      border: none;
+      border: 1.5px solid rgba(194, 65, 12, 0.4);
       background-color: var(--bg);
       border-radius: 999px;
       box-shadow: var(--neu-raised-sm);
       color: var(--primary);
-      padding: 8px 15px;
+      padding: 8px 16px;
       font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: box-shadow 0.16s ease;
+      transition: box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
     }
 
     .add-place-btn:hover:not(:disabled) {
       box-shadow: var(--neu-inset-sm);
+      background-color: rgba(194, 65, 12, 0.08);
+      border-color: var(--primary);
     }
 
     .add-place-btn:disabled {
@@ -540,30 +587,30 @@
     }
 
     .combined-place-skipped {
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       color: var(--text-body);
-      opacity: 0.72;
+      opacity: 1;
       font-style: italic;
     }
 
     .input-helper {
       margin: -6px 0 0;
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       color: var(--text-body);
-      opacity: 0.88;
+      opacity: 1;
     }
 
     .link-privacy-notice {
       margin: -6px 0 0;
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       color: var(--text-body);
-      opacity: 0.88;
+      opacity: 1;
     }
 
     .imported-list-notice {
       margin: 0;
       padding: 0 6px;
-      font-size: 0.84rem;
+      font-size: 0.875rem;
       font-weight: 500;
       color: var(--text-body);
     }
@@ -616,7 +663,7 @@
       padding: 13px 24px;
       font-family: inherit;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -1085,7 +1132,8 @@
     .map-status {
       margin: 0;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
       color: var(--text-body);
     }
 
@@ -1187,22 +1235,23 @@
 
     .page-title {
       margin: 0 0 12px;
-      font-size: 1.65rem;
-      font-weight: 700;
+      font-size: 1.7rem;
+      font-weight: 800;
       color: var(--text-title);
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
 
     .lead-copy {
       margin: 0;
-      font-size: 1.02rem;
-      color: var(--text-body);
+      font-size: 1.05rem;
+      line-height: 1.68;
+      color: var(--text-title);
       max-width: 72ch;
     }
 
     .how-title {
       margin: 0 0 16px;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--text-title);
     }
@@ -1246,7 +1295,7 @@
     .step-text {
       margin: 0;
       font-size: 0.96rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-title);
     }
 
@@ -1322,7 +1371,7 @@
       background-color: var(--bg);
       box-shadow: var(--neu-raised-sm);
       color: var(--primary);
-      font-size: 0.82rem;
+      font-size: 0.875rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -1339,7 +1388,7 @@
 
     .theme-place-name {
       margin: 0;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--text-title);
       overflow-wrap: break-word;
@@ -1347,7 +1396,7 @@
 
     .theme-place-note {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--text-body);
       display: -webkit-box;
       -webkit-line-clamp: 1;
@@ -1424,13 +1473,14 @@
 
     .festival-card h3 {
       margin: 0;
-      font-size: 1.12rem;
+      font-size: 1.15rem;
+      font-weight: 700;
       color: var(--text-title);
     }
 
     .festival-meta {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       color: var(--text-body);
     }
 
