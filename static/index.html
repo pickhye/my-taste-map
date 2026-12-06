@@ -309,6 +309,14 @@
       user-select: none;
     }
 
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
     .hero-text h1 {
       margin: 0;
       font-size: 1.8rem;
@@ -321,7 +329,13 @@
     .hero-text p {
       margin: 0;
       font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.4;
       color: var(--text-body);
+    }
+
+    html[lang="ko"] .hero-text p {
+      word-break: keep-all;
     }
 
     /* 2. Example Cards */
@@ -1588,9 +1602,10 @@
       <div class="main-column">
         <!-- 1. Hero -->
         <header class="neu-card hero">
-          <div class="hero-badge" aria-hidden="true">🏝️</div>
+          <div class="hero-badge" aria-hidden="true">🗺️</div>
           <div class="hero-text">
             <h1>MAP:SI</h1>
+            <p data-i18n="heroSubtitle">Map your taste in Jeju</p>
           </div>
         </header>
 
@@ -1866,7 +1881,7 @@
           tabNews: "News",
           tabThemes: "Themes",
           tabFestivals: "Events",
-          heroSubtitle: "",
+          heroSubtitle: "Map your taste in Jeju",
           examplesAriaLabel: "Example prompts",
           catCafe: "Cafe",
           catRestaurant: "Restaurant",
@@ -1977,7 +1992,7 @@
           tabNews: "资讯",
           tabThemes: "主题路线",
           tabFestivals: "活动",
-          heroSubtitle: "",
+          heroSubtitle: "用你的喜好，绘出济州地图",
           examplesAriaLabel: "示例提示",
           catCafe: "咖啡馆",
           catRestaurant: "餐厅",
@@ -2088,7 +2103,7 @@
           tabNews: "소식",
           tabThemes: "테마 코스",
           tabFestivals: "행사",
-          heroSubtitle: "",
+          heroSubtitle: "내 취향으로 그리는 제주 지도",
           examplesAriaLabel: "예시 검색어",
           catCafe: "카페",
           catRestaurant: "식당",
