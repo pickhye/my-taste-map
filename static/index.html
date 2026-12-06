@@ -284,11 +284,12 @@
     }
 
     .hero-text h1 {
-      margin: 0 0 4px;
+      margin: 0;
       font-size: 1.75rem;
       font-weight: 700;
       color: var(--text-title);
       letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
     .hero-text p {
@@ -1142,6 +1143,35 @@
     }
 
     /* News Tab */
+    .news-intro-card {
+      padding: 34px 44px;
+    }
+
+    .news-intro-card .page-title {
+      margin: 0 0 18px;
+    }
+
+    .news-intro-card .lead-copy {
+      font-size: 1.05rem;
+      line-height: 1.72;
+      max-width: 100%;
+    }
+
+    html[lang="ko"] .news-intro-card .page-title,
+    html[lang="ko"] .news-intro-card .lead-copy {
+      word-break: keep-all;
+    }
+
+    @media (max-width: 390px) {
+      .news-intro-card {
+        padding: 22px 20px;
+      }
+
+      .news-intro-card .lead-copy {
+        max-width: 100%;
+      }
+    }
+
     .page-title {
       margin: 0 0 12px;
       font-size: 1.65rem;
@@ -1497,8 +1527,7 @@
         <header class="neu-card hero">
           <div class="hero-badge" aria-hidden="true">🏝️</div>
           <div class="hero-text">
-            <h1>My Taste Map</h1>
-            <p data-i18n="heroSubtitle">Your Favorite Places, Found in Jeju</p>
+            <h1>MAP:SY</h1>
           </div>
         </header>
 
@@ -1544,7 +1573,7 @@
               id="query-input"
               class="neu-textarea"
               maxlength="1200"
-              placeholder="e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/..."
+              placeholder=""
               data-i18n-placeholder="inputPlaceholder"
               autocomplete="off"
               spellcheck="false"
@@ -1553,7 +1582,7 @@
             <div id="extra-places-container" class="extra-places-container"></div>
 
             <div id="add-place-row" class="add-place-row">
-              <button type="button" id="btn-add-place" class="add-place-btn" data-i18n="addPlaceBtn">+ Add another place (up to 3)</button>
+              <button type="button" id="btn-add-place" class="add-place-btn" data-i18n="addPlaceBtn">+ Add</button>
             </div>
             <p class="input-helper" data-i18n="savedListHelper">Saved list share links are supported (experimental, public lists only)</p>
             <p id="link-privacy-notice" class="link-privacy-notice hidden" data-i18n="linkPrivacyNotice">Link cleared for privacy. Paste it again to retry.</p>
@@ -1692,7 +1721,7 @@
 
     <!-- NEWS TAB PANEL -->
     <section id="panel-news" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-news">
-      <article class="neu-card">
+      <article class="neu-card news-intro-card">
         <h1 class="page-title" data-i18n="newsTitle">Welcome to Jeju 🍊</h1>
         <p class="lead-copy" data-i18n="newsLead">Hi, I'm Summer, a local living in Jeju. I made My Taste Map for anyone living in or visiting Jeju — from locals to exchange students — who misses their favorite places back home. Tell the map what you love, and it will point you to a Jeju spot with the same feeling. No ads, no sponsorships — just hand-picked places.</p>
       </article>
@@ -1710,7 +1739,7 @@
           </div>
           <div class="step-card">
             <div class="step-number" aria-hidden="true">3</div>
-            <p class="step-text" data-i18n="howStep3">You get curated Jeju spots with a Google Maps link.</p>
+            <p class="step-text" data-i18n="howStep3">Get curated Jeju spots with a map link.</p>
           </div>
         </div>
       </section>
@@ -1780,7 +1809,7 @@
           tabNews: "News",
           tabThemes: "Themes",
           tabFestivals: "Festivals & Events",
-          heroSubtitle: "Your Favorite Places, Found in Jeju",
+          heroSubtitle: "",
           examplesAriaLabel: "Example prompts",
           catCafe: "Cafe",
           catRestaurant: "Restaurant",
@@ -1791,11 +1820,11 @@
           exampleWalkPrompt: "A quiet scenic beach for a walk",
           searchAriaLabel: "Search curated Jeju spots",
           inputLabel: "Describe a place you love or paste a Google Maps link",
-          inputPlaceholder: "e.g. A cozy cafe where I can work on my laptop, or https://maps.app.goo.gl/...",
+          inputPlaceholder: "",
           extraPlacePlaceholder: "Place {num}: name, description, or Google Maps link",
           extraPlaceAriaLabel: "Place {num}",
           removePlaceAriaLabel: "Remove place {num}",
-          addPlaceBtn: "+ Add another place (up to 3)",
+          addPlaceBtn: "+ Add",
           savedListHelper: "Saved list share links are supported (experimental, public lists only)",
           linkPrivacyNotice: "Link cleared for privacy. Paste it again to retry.",
           filtersAriaLabel: "Optional accessibility filters",
@@ -1851,7 +1880,7 @@
           howItWorks: "How it works",
           howStep1: "Tell us a place you loved back home.",
           howStep2: "We read its mood and purpose.",
-          howStep3: "You get curated Jeju spots with a Google Maps link.",
+          howStep3: "Get curated Jeju spots with a map link.",
           tryItNow: "Try it now",
           showOnMap: "Show on map",
           openRouteInMaps: "Open route in Google Maps ↗",
@@ -1891,7 +1920,7 @@
           tabNews: "资讯",
           tabThemes: "主题路线",
           tabFestivals: "节庆活动",
-          heroSubtitle: "在济州岛，遇见你钟爱的同款好去处",
+          heroSubtitle: "",
           examplesAriaLabel: "示例提示",
           catCafe: "咖啡馆",
           catRestaurant: "餐厅",
@@ -1902,11 +1931,11 @@
           exampleWalkPrompt: "一处适合散步、风景优美的安静海滩",
           searchAriaLabel: "搜索济州精选地点",
           inputLabel: "描述你喜欢的去处，或粘贴 Google 地图链接",
-          inputPlaceholder: "例如：一家可以带笔记本电脑办公的温馨咖啡馆，或 https://maps.app.goo.gl/...",
+          inputPlaceholder: "",
           extraPlacePlaceholder: "地点 {num}：名称、描述或 Google 地图链接",
           extraPlaceAriaLabel: "地点 {num}",
           removePlaceAriaLabel: "移除地点 {num}",
-          addPlaceBtn: "+ 添加其他地点（最多 3 个）",
+          addPlaceBtn: "+ 添加",
           savedListHelper: "支持粘贴 Google 地图收藏清单分享链接（实验性功能，仅限公开清单）",
           linkPrivacyNotice: "出于隐私保护已清空链接，如需重试请重新粘贴。",
           filtersAriaLabel: "可选便利筛选",
@@ -2002,7 +2031,7 @@
           tabNews: "소식",
           tabThemes: "테마 코스",
           tabFestivals: "축제 & 행사",
-          heroSubtitle: "좋아하던 그 장소, 제주에서 찾기",
+          heroSubtitle: "",
           examplesAriaLabel: "예시 검색어",
           catCafe: "카페",
           catRestaurant: "식당",
@@ -2013,11 +2042,11 @@
           exampleWalkPrompt: "산책하기 좋은 조용하고 경치 멋진 해변",
           searchAriaLabel: "제주 큐레이션 스팟 검색",
           inputLabel: "좋아하는 장소를 설명하거나 Google 지도 링크를 붙여넣으세요",
-          inputPlaceholder: "예: 노트북으로 작업하기 좋은 아늑한 카페, 또는 https://maps.app.goo.gl/...",
+          inputPlaceholder: "",
           extraPlacePlaceholder: "장소 {num}: 이름, 설명 또는 Google 지도 링크",
           extraPlaceAriaLabel: "장소 {num}",
           removePlaceAriaLabel: "장소 {num} 삭제",
-          addPlaceBtn: "+ 다른 장소 추가 (최대 3개)",
+          addPlaceBtn: "+ 추가",
           savedListHelper: "Google 지도 저장 목록 공유 링크를 지원합니다 (실험 기능, 공개 목록 전용)",
           linkPrivacyNotice: "개인정보 보호를 위해 링크가 지워졌습니다. 다시 시도하려면 링크를 붙여넣으세요.",
           filtersAriaLabel: "편의 필터 (선택)",
@@ -2073,7 +2102,7 @@
           howItWorks: "이용 방법",
           howStep1: "자주 가던 좋아하는 장소를 알려주세요.",
           howStep2: "장소의 분위기와 방문 목적을 분석합니다.",
-          howStep3: "Google 지도 링크와 함께 엄선된 제주 스팟을 추천받으세요.",
+          howStep3: "엄선된 제주 스팟과 지도 링크를 받아보세요.",
           tryItNow: "지금 시작하기",
           showOnMap: "지도에서 보기",
           openRouteInMaps: "Google 지도에서 코스 열기 ↗",
