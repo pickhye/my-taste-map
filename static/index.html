@@ -355,10 +355,23 @@
       gap: 16px;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .input-label {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: baseline;
+      margin-bottom: -8px;
       font-size: 0.9rem;
       font-weight: 600;
       color: var(--text-title);
@@ -1475,7 +1488,7 @@
           aria-controls="panel-festivals"
           aria-selected="false"
           data-i18n="tabFestivals"
-        >Festivals &amp; Events</button>
+        >Events</button>
       </nav>
 
       <div class="lang-switcher" id="lang-switcher">
@@ -1566,14 +1579,14 @@
         <section class="neu-card" aria-label="Search curated Jeju spots" data-i18n-aria-label="searchAriaLabel">
           <form id="recommend-form" class="search-form" novalidate>
             <label class="input-label" for="query-input">
-              <span data-i18n="inputLabel">Describe a place you love or paste a Google Maps link</span>
+              <span class="sr-only" data-i18n="inputLabel">Describe a place you love or paste a Google Maps link</span>
               <span id="char-counter" class="char-counter">0 / 1200</span>
             </label>
             <textarea
               id="query-input"
               class="neu-textarea"
               maxlength="1200"
-              placeholder=""
+              placeholder="Place or Map Link"
               data-i18n-placeholder="inputPlaceholder"
               autocomplete="off"
               spellcheck="false"
@@ -1584,7 +1597,6 @@
             <div id="add-place-row" class="add-place-row">
               <button type="button" id="btn-add-place" class="add-place-btn" data-i18n="addPlaceBtn">+ Add</button>
             </div>
-            <p class="input-helper" data-i18n="savedListHelper">Saved list share links are supported (experimental, public lists only)</p>
             <p id="link-privacy-notice" class="link-privacy-notice hidden" data-i18n="linkPrivacyNotice">Link cleared for privacy. Paste it again to retry.</p>
 
             <div class="search-controls">
@@ -1676,11 +1688,6 @@
       <!-- 5. Map Card -->
       <aside class="map-column" aria-label="Curated Jeju map" data-i18n-aria-label="mapAsideAriaLabel">
         <section class="neu-card map-card">
-          <div>
-            <p class="map-eyebrow" data-i18n="mapEyebrow">CURATED JEJU MAP</p>
-            <h2 class="map-title" data-i18n="mapTitle">Explore Local Spots</h2>
-          </div>
-
           <div class="map-frame">
             <div id="jeju-map" role="region" aria-label="Interactive map of curated Jeju spots" data-i18n-aria-label="mapRegionAriaLabel"></div>
           </div>
@@ -1808,7 +1815,7 @@
           tabHome: "Home",
           tabNews: "News",
           tabThemes: "Themes",
-          tabFestivals: "Festivals & Events",
+          tabFestivals: "Events",
           heroSubtitle: "",
           examplesAriaLabel: "Example prompts",
           catCafe: "Cafe",
@@ -1820,12 +1827,12 @@
           exampleWalkPrompt: "A quiet scenic beach for a walk",
           searchAriaLabel: "Search curated Jeju spots",
           inputLabel: "Describe a place you love or paste a Google Maps link",
-          inputPlaceholder: "",
+          inputPlaceholder: "Place or Map Link",
           extraPlacePlaceholder: "Place {num}: name, description, or Google Maps link",
           extraPlaceAriaLabel: "Place {num}",
           removePlaceAriaLabel: "Remove place {num}",
           addPlaceBtn: "+ Add",
-          savedListHelper: "Saved list share links are supported (experimental, public lists only)",
+          savedListHelper: "",
           linkPrivacyNotice: "Link cleared for privacy. Paste it again to retry.",
           filtersAriaLabel: "Optional accessibility filters",
           filterBus: "🚌 Bus Accessible",
@@ -1863,8 +1870,8 @@
           beyondTimeout: "The web search request timed out.",
           beyondFailed: "Failed to scout web places at this time.",
           mapAsideAriaLabel: "Curated Jeju map",
-          mapEyebrow: "CURATED JEJU MAP",
-          mapTitle: "Explore Local Spots",
+          mapEyebrow: "",
+          mapTitle: "",
           mapRegionAriaLabel: "Interactive map of curated Jeju spots",
           prevSpot: "Previous Spot",
           resetMap: "Reset Jeju View",
@@ -1919,7 +1926,7 @@
           tabHome: "首页",
           tabNews: "资讯",
           tabThemes: "主题路线",
-          tabFestivals: "节庆活动",
+          tabFestivals: "活动",
           heroSubtitle: "",
           examplesAriaLabel: "示例提示",
           catCafe: "咖啡馆",
@@ -1931,12 +1938,12 @@
           exampleWalkPrompt: "一处适合散步、风景优美的安静海滩",
           searchAriaLabel: "搜索济州精选地点",
           inputLabel: "描述你喜欢的去处，或粘贴 Google 地图链接",
-          inputPlaceholder: "",
+          inputPlaceholder: "地点或地图链接",
           extraPlacePlaceholder: "地点 {num}：名称、描述或 Google 地图链接",
           extraPlaceAriaLabel: "地点 {num}",
           removePlaceAriaLabel: "移除地点 {num}",
           addPlaceBtn: "+ 添加",
-          savedListHelper: "支持粘贴 Google 地图收藏清单分享链接（实验性功能，仅限公开清单）",
+          savedListHelper: "",
           linkPrivacyNotice: "出于隐私保护已清空链接，如需重试请重新粘贴。",
           filtersAriaLabel: "可选便利筛选",
           filterBus: "🚌 公交可达",
@@ -1974,8 +1981,8 @@
           beyondTimeout: "网络搜索请求超时，请稍后再试。",
           beyondFailed: "暂时无法从网络获取推荐地点。",
           mapAsideAriaLabel: "济州精选地图",
-          mapEyebrow: "济州精选地图",
-          mapTitle: "探索本地好去处",
+          mapEyebrow: "",
+          mapTitle: "",
           mapRegionAriaLabel: "济州精选地点交互地图",
           prevSpot: "上一个地点",
           resetMap: "重置济州全览",
@@ -2030,7 +2037,7 @@
           tabHome: "홈",
           tabNews: "소식",
           tabThemes: "테마 코스",
-          tabFestivals: "축제 & 행사",
+          tabFestivals: "행사",
           heroSubtitle: "",
           examplesAriaLabel: "예시 검색어",
           catCafe: "카페",
@@ -2042,12 +2049,12 @@
           exampleWalkPrompt: "산책하기 좋은 조용하고 경치 멋진 해변",
           searchAriaLabel: "제주 큐레이션 스팟 검색",
           inputLabel: "좋아하는 장소를 설명하거나 Google 지도 링크를 붙여넣으세요",
-          inputPlaceholder: "",
+          inputPlaceholder: "장소 또는 지도 링크",
           extraPlacePlaceholder: "장소 {num}: 이름, 설명 또는 Google 지도 링크",
           extraPlaceAriaLabel: "장소 {num}",
           removePlaceAriaLabel: "장소 {num} 삭제",
           addPlaceBtn: "+ 추가",
-          savedListHelper: "Google 지도 저장 목록 공유 링크를 지원합니다 (실험 기능, 공개 목록 전용)",
+          savedListHelper: "",
           linkPrivacyNotice: "개인정보 보호를 위해 링크가 지워졌습니다. 다시 시도하려면 링크를 붙여넣으세요.",
           filtersAriaLabel: "편의 필터 (선택)",
           filterBus: "🚌 버스 접근 가능",
@@ -2085,8 +2092,8 @@
           beyondTimeout: "웹 검색 요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
           beyondFailed: "웹 추천 장소를 불러오지 못했습니다.",
           mapAsideAriaLabel: "제주 큐레이션 지도",
-          mapEyebrow: "제주 큐레이션 지도",
-          mapTitle: "로컬 스팟 둘러보기",
+          mapEyebrow: "",
+          mapTitle: "",
           mapRegionAriaLabel: "제주 큐레이션 스팟 인터랙티브 지도",
           prevSpot: "이전 장소",
           resetMap: "제주 전체 보기",
